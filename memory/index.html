@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b0f">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>정승메모리</title>
+<link rel="manifest" href="manifest.json">
+<!-- 홈화면 아이콘: iOS는 SVG를 못 쓰므로 PNG 필수 (없으면 페이지 스크린샷이 아이콘이 됨) -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="정승메모리">
+<!-- iOS 실행 화면(스플래시): 없으면 켤 때 흰 화면이 번쩍여서 앱 느낌이 깨짐 -->
+<link rel="apple-touch-startup-image" href="splash-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1242x2688.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-828x1792.png"  media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-750x1334.png"  media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1536x2048.png" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1668x2388.png" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-2048x2732.png" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<style>
+:root{
+  --bg:#0d0b0f; --bg2:#141117; --card:#1a161d; --card2:#231e28; --line:#2e2833;
+  --txt:#f3edf0; --dim:#a3959e; --dim2:#6f6570;
+  --rose:#ff6f8f; --rose2:#e8547a; --gold:#e5b978; --blue:#7aa7ff;
+  --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior-y:none}
+body{background:var(--bg);color:var(--txt);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','맑은 고딕',system-ui,sans-serif;
+  font-size:15px;line-height:1.55;letter-spacing:-.2px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer;font-size:15px;padding:0}
+input,textarea{font-family:inherit;font-size:16px}
+img{display:block;max-width:100%}
+.hide{display:none !important}
+.mut{color:var(--dim)} .sm{font-size:13px} .xs{font-size:11.5px} .b{font-weight:700}
+.sp{margin-left:auto}
+.row{display:flex;align-items:center;gap:10px}
+
+/* ================= 잠금 ================= */
+#lock{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:calc(var(--sat) + 30px) 24px calc(var(--sab) + 26px)}
+#lock.out{animation:fadeout .4s forwards}
+@keyframes fadeout{to{opacity:0;visibility:hidden}}
+.lk-mark{width:62px;height:62px;margin-bottom:16px}
+.lk-t{font-size:23px;font-weight:800;letter-spacing:-.8px}
+.lk-s{font-size:12.5px;color:var(--dim);margin-top:4px;margin-bottom:30px}
+.dots{display:flex;gap:14px;margin-bottom:34px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--dim2);transition:.18s}
+.dots i.on{background:var(--rose);border-color:var(--rose);transform:scale(1.12)}
+.dots.err{animation:shake .42s}
+@keyframes shake{10%,90%{transform:translateX(-4px)}30%,70%{transform:translateX(7px)}50%{transform:translateX(-7px)}}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:14px;justify-content:center}
+.pad button{height:72px;border-radius:50%;background:var(--card);font-size:27px;font-weight:600;
+  border:1px solid var(--line);transition:.1s}
+.pad button:active{background:var(--card2);transform:scale(.94)}
+.pad button.fn{background:transparent;border-color:transparent;font-size:14px;color:var(--dim);font-weight:700}
+.lk-msg{height:20px;margin-top:20px;font-size:13px;color:var(--rose2);font-weight:700}
+
+/* ================= 헤더 ================= */
+header{position:sticky;top:0;z-index:40;background:rgba(13,11,15,.93);backdrop-filter:blur(14px);
+  padding:calc(var(--sat) + 11px) 16px 11px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(46,40,51,.7)}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.7px}
+.brand span{color:var(--rose)}
+.dday{font-size:11px;font-weight:800;color:var(--gold);background:rgba(229,185,120,.12);
+  border-radius:999px;padding:3px 9px;letter-spacing:.2px}
+.ic{width:36px;height:36px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center}
+.ic svg{width:19px;height:19px;stroke:var(--dim);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic:active{background:var(--card2)}
+
+main{padding-bottom:calc(80px + var(--sab));min-height:70vh}
+.wrap{max-width:600px;margin:0 auto}
+.sect{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.5px;margin:22px 16px 10px}
+.empty{text-align:center;padding:70px 30px;color:var(--dim);line-height:1.85;font-size:14.5px}
+.empty .big{margin-bottom:14px;opacity:.85;display:flex;justify-content:center}
+
+/* ================= 피드 ================= */
+.post{margin-bottom:22px}
+.p-head{display:flex;align-items:center;gap:9px;padding:10px 14px}
+.av{width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:800;color:#1a0d12;flex:0 0 auto}
+.av.a{background:linear-gradient(135deg,#ff8fa6,#e8547a)}
+.av.b{background:linear-gradient(135deg,#9dc2ff,#5b8cff)}
+.p-who{font-size:13.5px;font-weight:700;line-height:1.2}
+.p-when{font-size:11px;color:var(--dim)}
+.p-more{margin-left:auto;color:var(--dim);font-size:19px;padding:0 4px;letter-spacing:1px}
+.carou{position:relative;background:#000;overflow:hidden}
+.slides{display:flex;transition:transform .28s cubic-bezier(.3,.8,.4,1);will-change:transform}
+.slides>div{min-width:100%;min-height:210px;display:flex;align-items:center;justify-content:center;background:#000}
+.slides img{width:100%;height:auto;object-fit:contain;max-height:74vh}
+/* 사진이 붙기 전 — 까만 네모 대신 부드럽게 흐르는 자리표시 */
+img[data-pid]{background:linear-gradient(100deg,#17141a 32%,#241f2a 50%,#17141a 68%);
+  background-size:220% 100%;animation:shim 1.15s linear infinite;opacity:.55;transition:opacity .2s ease}
+img[data-pid].ok{background:none;animation:none;opacity:1}
+.slides img[data-pid]:not(.ok){min-height:210px}
+@keyframes shim{to{background-position:-220% 0}}
+.cdots{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.cdots i{width:5.5px;height:5.5px;border-radius:50%;background:rgba(255,255,255,.42)}
+.cdots i.on{background:#fff}
+.cnum{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;
+  font-weight:700;border-radius:999px;padding:3px 9px;backdrop-filter:blur(4px)}
+.p-act{display:flex;align-items:center;gap:16px;padding:11px 14px 4px}
+.p-act button{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--dim)}
+.p-act svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.p-act button.liked{color:var(--rose)}
+.p-act button.liked svg{fill:var(--rose);stroke:var(--rose)}
+.p-body{padding:2px 14px 0}
+.p-cap{font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.p-cap b{font-weight:800;margin-right:6px}
+.p-place{font-size:12px;color:var(--gold);margin-top:4px}
+.p-cmts{margin-top:7px}
+.cmt{font-size:13.5px;line-height:1.55;margin-top:3px;word-break:break-word}
+.cmt b{font-weight:800;margin-right:5px}
+.cmt b.a{color:var(--rose)} .cmt b.b{color:var(--blue)}
+.p-allc{font-size:13px;color:var(--dim);margin-top:5px}
+.p-time{font-size:11px;color:var(--dim2);margin-top:7px;letter-spacing:.2px}
+
+/* ================= 그리드 ================= */
+.gtop{display:flex;gap:8px;padding:12px 14px 8px}
+.gstat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center}
+.gstat .v{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.gstat .l{font-size:10.5px;color:var(--dim);margin-top:1px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid .cell{position:relative;aspect-ratio:1;background:var(--card2);overflow:hidden}
+.grid .cell img{width:100%;height:100%;object-fit:cover}
+.grid .cell .multi{position:absolute;top:5px;right:5px;width:15px;height:15px;opacity:.95}
+/* ── 동영상 표시 (2026-09-16) ── */
+.vb{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:3px;
+  padding:2px 6px 2px 4px;border-radius:999px;background:rgba(0,0,0,.58);
+  color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.2px;pointer-events:none}
+.vb svg{width:9px;height:9px;flex:0 0 auto}
+.vwrap{position:relative;display:block}
+.strip .vwrap{flex:0 0 auto}
+.strip .vwrap img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.slides .vwrap img{width:100%;height:auto;object-fit:contain;max-height:74vh}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.42);
+  display:flex;align-items:center;justify-content:center;pointer-events:none}
+.vplay svg{width:15px;height:15px}
+.grid .cell .vplay{width:30px;height:30px}
+.grid .cell .vplay svg{width:12px;height:12px}
+.slides video,#ltS video{width:100%;height:auto;max-height:74vh;background:#000;display:block}
+.upgrid .u video{width:100%;height:100%;object-fit:cover}
+.gmonth{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.4px;padding:18px 14px 8px}
+
+/* ================= 추억 ================= */
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:0 14px 12px}
+.mcard h3{margin:0 0 3px;font-size:16px;font-weight:800;letter-spacing:-.4px}
+.mcard .s{font-size:12.5px;color:var(--dim);margin-bottom:11px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip img{width:88px;height:88px;object-fit:cover;border-radius:11px;flex:0 0 auto}
+.ycard{margin:0 14px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.yhead{display:flex;align-items:center;gap:9px;padding:13px 15px}
+.yhead .y{font-size:17px;font-weight:800}
+.yhead .c{font-size:12px;color:var(--dim)}
+.ybody{padding:0 15px 14px}
+
+/* ================= 하단 탭 ================= */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;
+  background:rgba(13,11,15,.96);backdrop-filter:blur(16px);border-top:1px solid rgba(46,40,51,.8);
+  padding-bottom:var(--sab)}
+nav button{position:relative;flex:1;padding:11px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10.5px;font-weight:700;color:var(--dim2)}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--txt)}
+/* 새 소식 배지 (2026-08-20) */
+.nbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;
+  border-radius:9px;background:#e8547a;color:#fff;font-size:10px;font-weight:800;
+  display:none;align-items:center;justify-content:center;line-height:1;
+  box-shadow:0 0 0 2px var(--bg2)}
+.nbadge.on{display:flex}
+.newpill{display:inline-block;margin-left:7px;font-size:9px;font-weight:800;letter-spacing:.4px;
+  color:#fff;background:#e8547a;border-radius:7px;padding:2px 6px;vertical-align:middle}
+nav .fab{flex:0 0 auto;margin:0 4px}
+nav .fab div{width:50px;height:38px;border-radius:13px;background:linear-gradient(135deg,#ff8fa6,#e8547a);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px rgba(232,84,122,.75)}
+nav .fab svg{width:23px;height:23px;stroke:#fff;stroke-width:2.4}
+
+/* ================= 시트/모달 ================= */
+.modal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);
+  display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:600px;max-height:92vh;display:flex;flex-direction:column;
+  background:var(--bg2);border-radius:24px 24px 0 0;border-top:1px solid var(--line);
+  animation:up .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}
+.grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:9px auto 4px;flex:0 0 auto}
+.sh-h{display:flex;align-items:center;gap:10px;padding:8px 18px 12px;flex:0 0 auto}
+.sh-t{font-size:18px;font-weight:800;letter-spacing:-.5px}
+.sh-x{margin-left:auto;color:var(--dim);font-size:22px;line-height:1;padding:2px 6px}
+.sh-b{overflow-y:auto;padding:0 18px calc(20px + var(--sab));-webkit-overflow-scrolling:touch}
+.sh-f{flex:0 0 auto;padding:10px 14px calc(12px + var(--sab));border-top:1px solid var(--line);background:var(--bg2)}
+
+.btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--card2);
+  font-weight:700;text-align:center;border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(135deg,#ff8fa6,#e8547a);color:#fff;border:none;font-size:16px;font-weight:800;
+  box-shadow:0 8px 20px -8px rgba(232,84,122,.65)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--rose2)}
+.btn:active{transform:scale(.985)}
+.btn2{display:flex;gap:9px}.btn2>*{flex:1}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:12.5px;color:var(--dim);font-weight:700;margin-bottom:7px}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;color:var(--txt)}
+textarea.inp{resize:none;line-height:1.6}
+.seg{display:flex;gap:7px}
+.seg button{flex:1;padding:12px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  font-size:14px;font-weight:700;color:var(--dim)}
+.seg button.on{background:rgba(255,111,143,.16);border-color:var(--rose);color:var(--rose)}
+.tog{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(46,40,51,.75)}
+.tog:last-of-type{border-bottom:none}
+.sw{margin-left:auto;width:46px;height:27px;border-radius:14px;background:var(--card2);position:relative;
+  border:1px solid var(--line);flex:0 0 auto}
+.sw:after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;
+  background:var(--dim2);transition:.2s}
+.sw.on{background:rgba(255,111,143,.3);border-color:var(--rose)}
+.sw.on:after{left:22px;background:var(--rose)}
+
+/* 업로드 미리보기 */
+.upgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.upgrid .u{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2)}
+.upgrid .u img{width:100%;height:100%;object-fit:cover}
+.upgrid .u .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
+  background:rgba(0,0,0,.62);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.upgrid .add{border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--dim);font-size:26px;font-weight:300}
+.bar{height:5px;border-radius:3px;background:var(--card2);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fa6,#e8547a);transition:width .2s}
+/* 사진에 글씨 넣기 */
+.upgrid .u .tx{position:absolute;left:4px;bottom:4px;height:24px;padding:0 8px;border-radius:12px;
+  background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;gap:3px}
+.upgrid .u .tx.on{background:var(--rose2)}
+.uphint{font-size:11.5px;color:var(--dim);margin:-6px 0 12px;text-align:center}
+#mTx{z-index:320}
+.txwrap{display:flex;justify-content:center;margin-bottom:8px}
+#txCv{border-radius:12px;touch-action:none;background:#000;max-width:100%}
+.txbar{display:flex;gap:7px;margin-bottom:12px}
+.txbar button{flex:1;padding:10px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:700}
+.txbar .add{color:var(--rose);border-color:var(--rose)}
+.txcol{display:flex;gap:9px;flex-wrap:wrap}
+.txcol button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.txcol button.on{border-color:#fff;box-shadow:0 0 0 2px var(--rose)}
+.txrng{width:100%;accent-color:var(--rose)}
+
+/* 댓글 시트 */
+.clist{padding:4px 0 8px}
+.crow{display:flex;gap:10px;padding:9px 0}
+.crow .av{width:29px;height:29px;font-size:12px}
+.crow .cb{flex:1;min-width:0}
+.crow .cn{font-size:12.5px;font-weight:800}
+.crow .cn.a{color:var(--rose)} .crow .cn.b{color:var(--blue)}
+.crow .ct{font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin-top:1px}
+.crow .cd{font-size:10.5px;color:var(--dim2);margin-top:3px}
+.crow .cx{color:var(--dim2);font-size:11px;padding:2px 4px;align-self:flex-start}
+.cinput{display:flex;align-items:flex-end;gap:8px}
+.cinput .who{width:34px;height:34px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;font-size:12.5px;font-weight:800;color:#1a0d12}
+.cinput textarea{flex:1;background:var(--card);border:1px solid var(--line);border-radius:19px;
+  padding:9px 14px;color:var(--txt);resize:none;max-height:110px;line-height:1.5}
+.cinput .send{color:var(--rose);font-weight:800;font-size:14.5px;padding:8px 4px;flex:0 0 auto}
+.cinput .send:disabled{color:var(--dim2)}
+
+/* 라이트박스 */
+#light{position:fixed;inset:0;z-index:400;background:#000;display:none;flex-direction:column}
+#light.on{display:flex}
+.lt-h{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;
+  padding:calc(var(--sat) + 12px) 16px 12px;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent);color:#fff}
+.lt-h .n{font-size:13px;font-weight:700}
+.lt-h .hint{font-size:11px;opacity:.62;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#light.zoomed .lt-h .hint{opacity:0}
+.lt-x{margin-left:auto;font-size:26px;line-height:1;padding:0 4px;color:#fff}
+.lt-b{flex:1;display:flex;align-items:center;overflow:hidden;touch-action:none}
+.lt-s{display:flex;width:100%;height:100%;transition:transform .26s cubic-bezier(.3,.8,.4,1)}
+.lt-s>div{min-width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lt-s img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center}
+/* will-change 는 확대 중에만 — 모든 장에 상시로 걸면 사진이 많을 때 GPU 메모리를 먹는다 */
+#light.zoomed .lt-s img{will-change:transform}
+/* 확대 중에는 배지로 배율을 알려주고, 스와이프/탭닫기 대신 끌어서 이동이 된다 */
+.lt-z{position:absolute;left:16px;bottom:calc(70px + var(--sab));z-index:3;color:#fff;font-size:12px;
+  font-weight:800;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;opacity:0;transition:.2s;pointer-events:none}
+#light.zoomed .lt-z{opacity:1}
+#light.zoomed .lt-f{opacity:.25}
+.lt-f{position:absolute;bottom:0;left:0;right:0;padding:14px 16px calc(16px + var(--sab));color:#fff;
+  background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);font-size:13.5px;line-height:1.55}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translateX(-50%);z-index:600;
+  background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px 18px;
+  font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:86vw;text-align:center}
+.toast.on{opacity:1;bottom:calc(106px + var(--sab))}
+.spin{width:17px;height:17px;border:2.2px solid rgba(255,255,255,.25);border-top-color:#fff;
+  border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ================= 잠금 화면 ================= -->
+<div id="lock">
+  <svg class="lk-mark" viewBox="0 0 64 64" fill="none">
+    <defs>
+      <linearGradient id="g1" x1="18" y1="21.5" x2="43.3" y2="46.8">
+        <stop stop-color="#ff8fa6"/><stop offset="1" stop-color="#e8547a"/></linearGradient>
+      <clipPath id="cp1"><rect x="18" y="21.5" width="25.3" height="25.3" rx="2"/></clipPath>
+    </defs>
+    <g transform="rotate(14 36 27.5)"><rect x="22.3" y="13.8" width="27.5" height="27.5" rx="3.3" fill="#5c4450"/></g>
+    <g transform="rotate(7 35.5 28)"><rect x="21.8" y="14.3" width="27.5" height="27.5" rx="3.3" fill="#9c7383"/></g>
+    <rect x="15" y="18.5" width="31.3" height="31.3" rx="3.8" fill="#f4eef1"/>
+    <rect x="18" y="21.5" width="25.3" height="25.3" rx="2" fill="url(#g1)"/>
+    <g clip-path="url(#cp1)">
+      <circle cx="24" cy="27.4" r="2.3" fill="#fff" opacity=".92"/>
+      <path d="M16.8 47.5 L26.3 36 L31.8 42.1 L36.8 37 L45.5 47.5 Z" fill="#fff" opacity=".45"/>
+    </g>
+  </svg>
+  <div class="lk-t">정승메모리</div>
+  <div class="lk-s">우리 둘만의 사진첩</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <div class="lk-msg" id="lkMsg"></div>
+  <div id="lkVer" style="position:absolute;left:0;right:0;bottom:calc(var(--sab) + 10px);
+    text-align:center;font-size:10.5px;color:#6f6570;letter-spacing:.2px"></div>
+</div>
+
+<!-- ================= 앱 ================= -->
+<div id="app" class="hide">
+<header>
+  <div class="brand">정승<span>메모리</span></div>
+  <div class="dday" id="dday"></div>
+  <button class="ic sp" onclick="openSettings()" aria-label="설정">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+  <button class="ic" onclick="lockNow()" aria-label="잠그기">
+    <svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.6"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+  </button>
+</header>
+
+<main>
+  <div id="vFeed" class="wrap"></div>
+  <div id="vGrid" class="wrap hide"></div>
+  <div id="vMem"  class="wrap hide"></div>
+</main>
+
+<nav>
+  <button id="nFeed" class="on" onclick="go('feed')"><span class="nbadge" id="nbFeed"></span>
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>피드</button>
+  <button id="nGrid" onclick="go('grid')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>사진첩</button>
+  <button class="fab" onclick="openUpload()" aria-label="사진 올리기">
+    <div><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></button>
+  <button id="nMem" onclick="go('mem')">
+    <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.2v4.4h4.4"/><path d="M12 7.8V12l2.9 1.8"/></svg>추억</button>
+  <button id="nSet" onclick="openSettings()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/></svg>우리</button>
+</nav>
+</div>
+
+<!-- ================= 업로드 시트 ================= -->
+<div class="modal" id="mUp"><div class="sheet">
+  <div class="grab"></div>
+  <div class="sh-h"><div class="sh-t">사진·영상 올리기</div>
+    <span class="xs mut" id="upCnt" style="font-weight:700">0 / 8</span>
+    <button class="sh-x" onclick="closeUpload()">&times;</button></div>
+  <div class="sh-b">
+    <div class="upgrid" id="upGrid"></div>
+    <div class="bar hide" id="upBar"><i style="width:0%"></i></div>
+    <div class="fld"><label>이 순간에 남길 말</label>
+      <textarea class="inp" id="upCap" rows="3" placeholder="예: 처음 같이 간 바다. 바람 엄청 불었지"></textarea></div>
+    <div class="row" style="gap:9px;margin-bottom:14px">
+      <div style="flex:1.1"><label class="xs mut b" style="display:block;margin-bottom:7px">날짜</label>
+        <input type="date" class="inp" id="upDate"></div>
+      <div style="flex:1"><label class="xs mut b" style="display:block;margin-bottom:7px">장소 (선택)</label>
+        <input type="text" class="inp" id="upPlace" placeholder="강릉"></div>
+    </div>
+    <div class="fld"><label>올리는 사람</label><div class="seg" id="upWho"></div></div>
+    <button class="btn primary" id="upSave" onclick="savePost()">사진첩에 담기</button>
+    <div class="xs mut" style="text-align:center;margin-top:12px;line-height:1.6">
+      사진은 이 폰 안에만 저장돼요. 인터넷 어디에도 올라가지 않습니다.</div>
+  </div>
+</div></div>
+
+<!-- ================= 사진에 글씨 넣기 (스토리식) ================= -->
+<div class="modal" id="mTx"><div class="sheet">
+  <div class="grab"></div>
+  <div class="sh-h"><div class="sh-t">사진에 글씨 넣기</div>
+    <button class="sh-x" onclick="closeTx()">&times;</button></div>
+  <div class="sh-b">
+    <div class="txwrap"><canvas id="txCv"></canvas></div>
+    <div class="xs mut" style="text-align:center;margin:0 0 10px">글씨를 눌러 고르고, 끌어서 옮겨요 · 이모지도 돼요 😊</div>
+    <div class="txbar"><button class="add" onclick="txAdd()">+ 글씨 추가</button>
+      <button onclick="txDel()">이 글씨 삭제</button></div>
+    <div class="fld"><textarea class="inp" id="txT" rows="3" placeholder="사진 위에 쓸 말 (줄바꿈 가능)" oninput="txSet('t',this.value)"></textarea></div>
+    <div class="fld"><label>색</label><div class="txcol" id="txCol"></div></div>
+    <div class="fld"><label>크기</label><input type="range" class="txrng" id="txS" min="2.5" max="14" step="0.5" oninput="txSet('s',this.value/100)"></div>
+    <div class="fld"><label>정렬</label><div class="seg" id="txAl">
+      <button data-v="left" onclick="txSeg('al','left')">왼쪽</button>
+      <button data-v="center" onclick="txSeg('al','center')">가운데</button>
+      <button data-v="right" onclick="txSeg('al','right')">오른쪽</button></div></div>
+    <div class="fld"><label>스타일</label><div class="seg" id="txSt">
+      <button data-v="shadow" onclick="txSeg('st','shadow')">그림자</button>
+      <button data-v="outline" onclick="txSeg('st','outline')">테두리</button>
+      <button data-v="box" onclick="txSeg('st','box')">배경상자</button></div></div>
+    <div class="fld"><label>글꼴</label><div class="seg" id="txF">
+      <button data-v="sans" onclick="txSeg('f','sans')">고딕</button>
+      <button data-v="serif" onclick="txSeg('f','serif')">명조</button></div></div>
+    <div class="btn2"><button class="btn" onclick="clearTx()">글씨 모두 지우기</button>
+      <button class="btn primary" id="txOk" onclick="applyTx()">적용</button></div>
+  </div>
+</div></div>
+
+<!-- ================= 댓글 시트 ================= -->
+<div class="modal" id="mCmt"><div class="sheet" style="height:82vh">
+  <div class="grab"></div>
+  <div class="sh-h"><div class="sh-t">주고받은 말</div><button class="sh-x" onclick="closeCmt()">&times;</button></div>
+  <div class="sh-b" id="cmtBody"></div>
+  <div class="sh-f">
+    <div class="cinput">
+      <button class="who" id="cWho" onclick="switchMe()"></button>
+      <textarea id="cText" rows="1" placeholder="메시지 남기기..." oninput="growTa(this)"></textarea>
+      <button class="send" id="cSend" onclick="addCmt()">보내기</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- ================= 설정 시트 ================= -->
+<div class="modal" id="mSet"><div class="sheet">
+  <div class="grab"></div>
+  <div class="sh-h"><div class="sh-t">우리 설정</div><button class="sh-x" onclick="closeSettings()">&times;</button></div>
+  <div class="sh-b" id="setBody"></div>
+</div></div>
+
+<!-- ================= 게시물 메뉴 ================= -->
+<div class="modal" id="mMenu"><div class="sheet">
+  <div class="grab"></div><div class="sh-b" id="menuBody" style="padding-top:8px"></div>
+</div></div>
+
+<!-- ================= 라이트박스 ================= -->
+<div id="light">
+  <div class="lt-h"><div class="n" id="ltN"></div><div class="hint">두 번 두드리거나 손가락 두 개로 벌리면 확대</div><button class="lt-x" onclick="closeLight()">&times;</button></div>
+  <div class="lt-b" id="ltB"><div class="lt-s" id="ltS"></div></div>
+  <div class="lt-z" id="ltZ">1.0배</div>
+  <div class="lt-f" id="ltF"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   정승메모리 — 둘만의 사진첩 (단일 파일 PWA)
+   · 사진은 이 기기의 IndexedDB 에만 저장. 서버/깃허브로 전송하지 않음
+   · 6자리 코드는 '기기 잠금'이지 암호학적 보안이 아님 (공개 페이지 특성상)
+   ===================================================================== */
+
+const LS='jsmem_cfg', DBN='jsmemory', DBV=2;
+const DEF_CODE='260618';
+
+/* ---------------- 설정 ---------------- */
+function cfgDefault(){return{
+  codeHash:'', names:{a:'정',b:'승'}, me:'a', anniv:'2026-06-18',
+  autolock:120, lockOnHide:true, vib:true, tries:0, lockUntil:0, ver:1,
+  /* 새 소식 배지·알림 (2026-08-20).
+     loadCfg 가 얕게 합치므로 sync 안이 아니라 반드시 최상위에 둔다 —
+     sync 안에 넣으면 기존 사용자(이미 sync 객체가 있는 폰)에게 기본값이 안 들어간다 */
+  notify:true, seenAt:0, seen:null,
+  /* 동기화: url·pass 는 기기별로 직접 입력(공개 페이지에 비밀이 안 남게) */
+  sync:{url:'',secret:'',pass:'',auto:true,cursor:0,dev:'',at:0,posts:{},photos:[],dels:[],vparts:{},early:{}}
+};}
+let CFG=loadCfg();
+function loadCfg(){
+  let c=null;try{c=JSON.parse(localStorage.getItem(LS));}catch(e){}
+  return Object.assign(cfgDefault(),c||{});
+}
+function saveCfg(){try{localStorage.setItem(LS,JSON.stringify(CFG));}catch(e){}}
+
+/* ---------------- IndexedDB ---------------- */
+let _db=null,_dbP=null;
+/* 열기 실패/블락 대비 (2026-08-15)
+   - onblocked: 예전 버전을 잡고 있는 다른 탭이 있으면 onsuccess/onerror 둘 다 안 온다.
+     그대로 두면 promise 가 영영 안 끝나서 앱이 통째로 멈춘다 → 반드시 reject 시킨다
+   - onversionchange/onclose: 브라우저가 연결을 닫으면 _db 가 죽은 채로 남는다 → 캐시를 비운다
+   - 12초 타임아웃: 위 어디에도 안 걸리는 경우의 최후 방어 */
+function idb(){
+  if(_db)return Promise.resolve(_db);
+  if(_dbP)return _dbP;
+  _dbP=new Promise((res,rej)=>{
+    let done=false;
+    const fin=(fn,v)=>{if(done)return;done=true;_dbP=null;fn(v);};
+    const to=setTimeout(()=>fin(rej,new Error('저장소를 여는 데 실패했어요 (응답 없음)')),12000);
+    let r;
+    try{r=indexedDB.open(DBN,DBV);}
+    catch(e){clearTimeout(to);fin(rej,e);return;}
+    r.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('posts'))d.createObjectStore('posts',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('files'))d.createObjectStore('files');
+      /* 썸네일 전용 — 목록을 그릴 때 원본(1600px)까지 통째로 꺼내오지 않도록 분리 */
+      if(!d.objectStoreNames.contains('thumbs'))d.createObjectStore('thumbs');
+    };
+    r.onblocked=()=>{clearTimeout(to);
+      fin(rej,new Error('다른 창에서 앱이 열려 있어요. 그 창을 닫고 다시 열어주세요'));};
+    r.onsuccess=()=>{
+      clearTimeout(to);
+      const d=r.result;
+      d.onversionchange=()=>{try{d.close();}catch(e){}_db=null;};
+      d.onclose=()=>{_db=null;};
+      _db=d;fin(res,d);
+    };
+    r.onerror=()=>{clearTimeout(to);fin(rej,r.error||new Error('저장소 열기 실패'));};
+  });
+  return _dbP;
+}
+/* 연결이 죽은 뒤(백그라운드에서 브라우저가 닫는 경우가 있다) 트랜잭션을 열면
+   InvalidStateError 가 난다. 그때 캐시를 버리고 딱 한 번 다시 연결해 본다. */
+function ist(store,mode){
+  return idb().then(d=>{
+    try{return d.transaction(store,mode).objectStore(store);}
+    catch(e){
+      _db=null;
+      return idb().then(d2=>d2.transaction(store,mode).objectStore(store));
+    }
+  });
+}
+/* 저장은 트랜잭션 커밋(oncomplete)까지 기다린다 (2026-11-19) — 아이폰에서 put 은 성공했는데
+   커밋이 중단(abort)되면 사진이 실제로는 안 남았는데도 '담았어요'가 떴다 */
+function iput(store,val,key){return ist(store,'readwrite').then(s=>new Promise((res,rej)=>{
+  const tx=s.transaction;
+  const r=(key===undefined)?s.put(val):s.put(val,key);
+  r.onerror=()=>rej(r.error);
+  tx.oncomplete=()=>res(true);
+  tx.onabort=()=>rej(tx.error||r.error||new Error('저장 중단'));
+  tx.onerror=()=>rej(tx.error||r.error);}));}
+function iget(store,key){return ist(store,'readonly').then(s=>new Promise((res,rej)=>{
+  const r=s.get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));}
+function idel(store,key){return ist(store,'readwrite').then(s=>new Promise((res,rej)=>{
+  const r=s.delete(key);r.onsuccess=()=>res(true);r.onerror=()=>rej(r.error);}));}
+function iall(store){return ist(store,'readonly').then(s=>new Promise((res,rej)=>{
+  const r=s.getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);}));}
+/* 값을 읽지 않고 있는지만 확인 — 큰 원본 blob 을 꺼내오지 않아 훨씬 빠르다 */
+function ihas(store,key){return ist(store,'readonly').then(s=>new Promise((res,rej)=>{
+  const r=s.count(key);r.onsuccess=()=>res(r.result>0);r.onerror=()=>rej(r.error);})).catch(()=>false);}
+
+/* ---------------- 유틸 ---------------- */
+const $=id=>document.getElementById(id);
+const pad2=n=>String(n).padStart(2,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));}
+function toast(m,ms){const t=$('toast');t.innerHTML=m;t.classList.add('on');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2000);}
+function buzz(p){if(!CFG.vib)return;try{navigator.vibrate&&navigator.vibrate(p||14);}catch(e){}}
+function ymd(d){const t=new Date(d);return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate());}
+function kdate(d){const t=new Date(d);return t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일';}
+function ago(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60)return '방금';
+  if(s<3600)return Math.floor(s/60)+'분 전';
+  if(s<86400)return Math.floor(s/3600)+'시간 전';
+  if(s<604800)return Math.floor(s/86400)+'일 전';
+  return kdate(ts);
+}
+function bytes(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.round(n/1024)+'KB';}
+async function sha(s){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jsmem$'+s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function nameOf(w){return (CFG.names[w]||(w==='a'?'정':'승'));}
+function initOf(w){return nameOf(w).slice(0,1);}
+
+/* ---------------- 잠금 화면 ---------------- */
+let buf='';
+function buildPad(){
+  const keys=['1','2','3','4','5','6','7','8','9','clr','0','del'];
+  $('pad').innerHTML=keys.map(k=>{
+    if(k==='clr')return '<button class="fn" data-k="clr">지움</button>';
+    if(k==='del')return '<button class="fn" data-k="del">&larr;</button>';
+    return '<button data-k="'+k+'">'+k+'</button>';
+  }).join('');
+}
+function paintDots(err){
+  const d=$('dots');
+  [...d.children].forEach((c,i)=>c.classList.toggle('on',i<buf.length));
+  if(err){d.classList.add('err');setTimeout(()=>d.classList.remove('err'),450);}
+}
+async function keyIn(k){
+  const now=Date.now();
+  if(CFG.lockUntil>now){
+    $('lkMsg').textContent=Math.ceil((CFG.lockUntil-now)/1000)+'초 후에 다시 시도하세요';return;}
+  buzz(10);
+  if(k==='clr'){buf='';paintDots();return;}
+  if(k==='del'){buf=buf.slice(0,-1);paintDots();return;}
+  if(buf.length>=6)return;
+  buf+=k;paintDots();
+  if(buf.length===6){
+    const h=await sha(buf);
+    if(h===CFG.codeHash){
+      CFG.tries=0;CFG.lockUntil=0;saveCfg();
+      buzz([18,40,18]);unlock();
+    }else{
+      CFG.tries=(CFG.tries||0)+1;
+      buzz([50,60,50]);
+      paintDots(true);
+      if(CFG.tries>=5){CFG.lockUntil=Date.now()+30000;CFG.tries=0;
+        $('lkMsg').textContent='5번 틀렸어요. 30초 후에 다시';}
+      else $('lkMsg').textContent='비밀번호가 달라요 ('+CFG.tries+'/5)';
+      saveCfg();
+      setTimeout(()=>{buf='';paintDots();},420);
+    }
+  }else $('lkMsg').textContent='';
+}
+let UNLOCKED=false;
+/* 첫 화면이 비어버리는 문제 (2026-08-15)
+   예전엔 refresh() 를 그냥 호출만 해서, 저장소 읽기가 실패하면 아무도 그 실패를 못 받고
+   잠금만 풀린 채 화면이 텅 비었다. 이제는 기다렸다가 실패하면 '다시 시도'를 띄운다. */
+async function unlock(){
+  UNLOCKED=true;buf='';paintDots();$('lkMsg').textContent='';
+  const l=$('lock');l.classList.add('out');
+  setTimeout(()=>{l.classList.add('hide');l.classList.remove('out');},380);
+  $('app').classList.remove('hide');
+  snapSeen();                             /* 이번에 켤 때 안 본 것들에 NEW 딱지 */
+  try{
+    await refresh(true);
+  }catch(e){
+    showLoadFail(e);
+  }
+  pollNow();
+  if(syncOn()&&sy().auto)syncNow(false);
+}
+/* 저장소를 못 읽었을 때 — 빈 화면 대신 이유와 재시도 버튼을 보여준다 */
+function showLoadFail(e){
+  const box=$('vFeed');if(!box)return;
+  go('feed');
+  box.innerHTML='<div class="empty"><div class="big" style="font-size:44px">&#9888;</div>'+
+    '<h3>사진을 불러오지 못했어요</h3>'+
+    '<p>'+esc(String(e&&e.message||e||'알 수 없는 오류'))+'</p>'+
+    '<p style="opacity:.7">사진이 지워진 건 아니에요. 다시 시도해 주세요.</p>'+
+    '<button class="btn" onclick="retryLoad()" style="margin-top:14px">다시 시도</button></div>';
+}
+async function retryLoad(){
+  _db=null;                       /* 죽은 연결을 버리고 새로 연다 */
+  try{
+    await refresh(true);
+    toast('불러왔어요');
+  }catch(e){ showLoadFail(e); }
+}
+function lockNow(){
+  UNLOCKED=false;buf='';
+  $('app').classList.add('hide');
+  closeAllSheets();
+  const l=$('lock');l.classList.remove('hide','out');
+  paintDots();$('lkMsg').textContent='';
+}
+/* 백그라운드 다녀오면 자동 잠금 + 오갈 때 동기화 (2026-08-15 보강)
+   - 나갈 때: 예약만 걸어둔 동기화가 있으면 날아가기 전에 바로 실행
+   - 돌아올 때: 예전엔 1.2초 디바운스로 미뤘는데, 그냥 즉시 확인한다 */
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){
+    hidAt=Date.now();
+    syncFlush();
+    return;
+  }
+  if(!UNLOCKED)return;
+  if(hidAt){
+    const away=(Date.now()-hidAt)/1000;
+    hidAt=0;
+    /* 업로드 창이 열려 있으면 = 아이폰 사진 선택 화면에 다녀온 것. 잠그면 고른 사진이 날아간다 (2026-11-12) */
+    if(CFG.lockOnHide&&away>=(CFG.autolock||0)&&!isOn('mUp')){lockNow();return;}
+  }
+  snapSeen();
+  seenSoon();
+  kickSync();pollNow();
+  if(syncOn()&&sy().auto)syncNow(false);
+});
+window.addEventListener('pagehide',()=>{try{syncFlush();}catch(e){}});
+
+/* ---------------- 데이터 ---------------- */
+let POSTS=[];                 // 최신순
+const URLC=new Map();         // id -> objectURL 캐시
+function urlFor(id,kind,blob){
+  const k=kind+':'+id;
+  if(URLC.has(k))return URLC.get(k);
+  const u=URL.createObjectURL(blob);URLC.set(k,u);return u;
+}
+/* objectURL 은 revoke 하지 않으면 그 blob 이 메모리에 계속 붙어 있는다.
+   앱을 며칠씩 켜두는 PWA 라 캐시에서 뺄 때는 반드시 이 함수로 뺀다 (2026-08-15) */
+function dropURL(id,kind){
+  const k=kind+':'+id, u=URLC.get(k);
+  if(u){try{URL.revokeObjectURL(u);}catch(e){}URLC.delete(k);}
+}
+function dropAllURL(){
+  URLC.forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}});
+  URLC.clear();
+}
+async function loadPosts(){
+  POSTS=await iall('posts');
+  POSTS.sort((x,y)=>(y.ts-x.ts)||(y.created-x.created));
+}
+async function fileOf(pid){return await iget('files',pid);}
+
+/* 썸네일만 따로 읽기 — 예전에 저장된 사진은 처음 읽을 때 thumbs 로 옮겨심는다 */
+async function thumbOf(pid){
+  let t=await iget('thumbs',pid);
+  if(t)return t;
+  const f=await iget('files',pid);
+  if(!f)return null;
+  /* 영상은 원본을 썸네일로 쓰면 안 된다 (img 에 영상이 들어가 카드가 깨진다) */
+  t=f.thumb||(f.v?null:f.full);
+  if(!t)return null;
+  try{await iput('thumbs',t,pid);}catch(e){}
+  return t;
+}
+async function blobOf(pid,kind){
+  if(kind==='full'){const f=await fileOf(pid);return f?(f.full||f.thumb):null;}
+  return await thumbOf(pid);
+}
+
+/* 사진을 화면에 붙이기
+   1) 캐시에 있으면 그 자리에서 바로 붙인다 (await 없음 → 다시 그려도 안 깜빡임)
+   2) 없는 것만 6장씩 병렬로 읽는다 (예전엔 한 장씩 줄 서서 읽어 까맣게 있었음)
+   3) 피드는 가벼운 썸네일로 먼저 띄우고, 화면에 보이는 것만 원본으로 조용히 교체 */
+const HYD_PAR=6;
+const UPOB=window.IntersectionObserver?new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){UPOB.unobserve(e.target);upNow(e.target);}});
+},{rootMargin:'400px 0px'}):null;
+async function upNow(im){
+  if(!im||im.dataset.upped)return;
+  im.dataset.upped='1';
+  const pid=im.dataset.pid;
+  try{
+    let u=URLC.get('full:'+pid);
+    if(!u){
+      const f=await fileOf(pid);
+      if(!f||!f.full)return;
+      u=urlFor(pid,'full',f.full);
+    }
+    const pre=new Image();                 /* 다 받은 뒤 갈아끼워야 중간에 안 깜빡인다 */
+    pre.onload=()=>{if(im.isConnected)im.src=u;};
+    pre.src=u;
+  }catch(e){}
+}
+function upLater(im){
+  if(im.dataset.up!=='full')return;
+  if(UPOB)UPOB.observe(im); else upNow(im);
+}
+function paintImg(im,url){im.src=url;im.classList.add('ok');upLater(im);}
+/* 동영상 칸은 원본(영상 파일)을 그대로 물리고, 대표 장면을 poster 로 깔아준다.
+   poster 가 없으면 아이폰에서 재생 전까지 까만 판으로 보인다 */
+async function paintVideo(el,url){
+  el.src=url;el.classList.add('ok');
+  if(el.dataset.poster&&!el.poster){
+    try{
+      const pid=el.dataset.pid;
+      let pu=URLC.get('thumb:'+pid);
+      if(!pu){const t=await thumbOf(pid);if(t)pu=urlFor(pid,'thumb',t);}
+      if(pu&&el.isConnected)el.poster=pu;
+    }catch(e){}
+  }
+}
+function hydrate(root){
+  const imgs=[...(root||document).querySelectorAll('img[data-pid],video[data-pid]')]
+    .filter(im=>!im.dataset.done&&!im.dataset.hold);   /* hold = 아직 순서가 안 된 영상 */
+  const todo=[];
+  for(const im of imgs){
+    const kind=im.dataset.kind||'thumb';
+    const u=URLC.get(kind+':'+im.dataset.pid);
+    if(u){im.dataset.done='1';
+      if(im.tagName==='VIDEO')paintVideo(im,u); else paintImg(im,u);}   /* 캐시 적중 — 즉시 */
+    else todo.push(im);
+  }
+  if(!todo.length)return Promise.resolve();
+  let i=0;
+  const worker=async()=>{
+    while(i<todo.length){
+      const im=todo[i++];
+      im.dataset.done='1';
+      const kind=im.dataset.kind||'thumb';
+      try{
+        const blob=await blobOf(im.dataset.pid,kind);
+        /* 글만 먼저 오고 사진이 아직 안 내려온 경우가 있다.
+           지워버리면 카드가 깨지므로 자리표시(shimmer)를 남기고 다음 렌더에서 다시 시도한다 */
+        if(!blob){delete im.dataset.done;continue;}
+        const url=urlFor(im.dataset.pid,kind,blob);
+        if(im.tagName==='VIDEO')await paintVideo(im,url); else paintImg(im,url);
+      }catch(e){delete im.dataset.done;}
+    }
+  };
+  return Promise.all(Array.from({length:Math.min(HYD_PAR,todo.length)},worker));
+}
+
+/* ---------------- 새 소식 배지 · 알림 (2026-08-20) ----------------
+   상대가 올린 사진·메시지 중 내가 아직 안 본 것을 센다.
+   어디까지 되는지 (표준·실측 기준):
+   · 탭 배지 + NEW 딱지 — 모든 폰에서 뜬다. 권한 필요 없음
+   · 앱 아이콘 숫자(setAppBadge) — iOS 16.4+ 홈화면 설치 PWA, 데스크톱만.
+     안드로이드 크롬은 호출해도 무시한다(대신 알림이 뜨면 런처가 아이콘에 점을 찍는다)
+   · 시스템 알림 — 권한을 준 뒤, 앱이 켜져 있거나 최근앱에 살아있는 동안만.
+     앱을 완전히 종료하면 알릴 방법이 없다 (Web Push 중계 서버가 있어야 가능) */
+/* '언제까지 봤나'를 시각으로 재면 두 폰의 시계가 조금만 어긋나도
+   (created 는 올린 쪽 폰의 시각이다) 배지가 안 지워지거나 새 사진을 통째로 놓친다.
+   그래서 본 것을 목록으로 기억한다 — CFG.seen = { 게시물id: 그때까지 본 상대 메시지 수 }.
+   CFG.seenAt 은 '이 폰에 기능이 들어온 시각'으로, 그 이전 기록을 히스토리로 걸러내는 바닥선일 뿐
+   (markSeen 이 갱신하지 않는다). */
+let SNAP=new Set();    /* 이번에 앱을 켤 때 이미 본 것 — NEW 딱지 기준 */
+let NEWSIG=0;          /* SNAP 이 바뀌면 올린다. viewSig 지문에 섞어 딱지가 남지 않게 한다 */
+let SEENT=0;
+function seenMap(){if(!CFG.seen||typeof CFG.seen!=='object')CFG.seen={};return CFG.seen;}
+function newCmts(p){                       /* 상대가 남긴 메시지 수 (바닥선 이후) */
+  const me=CFG.me,floor=CFG.seenAt||0;
+  return (p.comments||[]).filter(c=>c.who!==me&&c.ts>=floor).length;
+}
+function newsCount(){
+  const sm=seenMap(),floor=CFG.seenAt||0,me=CFG.me;
+  let posts=0,photos=0,cmts=0;
+  POSTS.forEach(p=>{
+    if(p.by!==me&&!Object.prototype.hasOwnProperty.call(sm,p.id)&&(p.created||p.ts)>=floor){
+      posts++;photos+=p.photos.length;
+    }
+    const d=newCmts(p)-(sm[p.id]||0);
+    if(d>0)cmts+=d;
+  });
+  return {posts,photos,cmts,total:posts+cmts};
+}
+function isNewPost(p){
+  return p.by!==CFG.me&&!SNAP.has(p.id)&&(p.created||p.ts)>=(CFG.seenAt||0);
+}
+function snapSeen(){SNAP=new Set(Object.keys(seenMap()));NEWSIG++;}
+function paintNews(){
+  const n=newsCount(),el=$('nbFeed');
+  if(el){el.textContent=n.total>99?'99+':String(n.total);el.classList.toggle('on',n.total>0);}
+  try{
+    if(navigator.setAppBadge){
+      /* 아이콘 숫자는 '알림 받기'를 끄면 같이 꺼진다 (앱 안 배지는 그대로) */
+      if(n.total&&CFG.notify)navigator.setAppBadge(n.total).catch(()=>{});
+      else navigator.clearAppBadge().catch(()=>{});
+    }
+  }catch(e){}
+  return n;
+}
+/* 피드를 2초 이상 보고 있으면 '봤다'로 넘긴다.
+   맵을 통째로 다시 만들기 때문에 지워진 게시물 항목도 같이 정리된다.
+   NEW 딱지는 SNAP 을 쓰므로 앱을 켜 있는 동안은 계속 남아있는다 */
+function markSeen(){
+  if(!UNLOCKED)return;
+  const sm={};
+  POSTS.forEach(p=>{sm[p.id]=newCmts(p);});
+  CFG.seen=sm;saveCfg();paintNews();
+}
+function seenSoon(){
+  clearTimeout(SEENT);
+  if(!UNLOCKED||VIEW!=='feed'||document.visibilityState!=='visible')return;
+  SEENT=setTimeout(markSeen,2000);
+}
+function notifyOn(){
+  return !!CFG.notify&&typeof Notification!=='undefined'&&Notification.permission==='granted';
+}
+function notifyHint(){
+  if(typeof Notification==='undefined')return '이 브라우저는 시스템 알림이 없어요 (앱 안 배지는 그대로 떠요)';
+  if(Notification.permission==='granted')return '앱이 켜져 있거나 최근앱에 남아있을 때 알려줘요';
+  if(Notification.permission==='denied')return '차단됨 — 폰 설정 > 앱 알림에서 허용해 주세요';
+  return '아직 안 켰어요 — 아래 버튼을 눌러주세요';
+}
+/* serviceWorker.ready 는 SW 가 없는 환경(로컬 파일·http)에서 영영 안 끝난다 → 시간을 끊는다 */
+function swReady(ms){
+  if(!('serviceWorker' in navigator))return Promise.resolve(null);
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise(r=>setTimeout(()=>r(null),ms||4000))
+  ]).catch(()=>null);
+}
+async function notifyNews(n){
+  if(!notifyOn())return false;
+  const bits=[];
+  if(n.photos)bits.push('새 사진 '+n.photos+'장');
+  if(n.cmts)bits.push('새 메시지 '+n.cmts+'개');
+  if(!bits.length)return false;
+  try{
+    const r=await swReady();
+    if(!r)return false;
+    await r.showNotification(nameOf(CFG.me==='a'?'b':'a')+' 님의 새 소식',{
+      body:bits.join(' · '),tag:'jsmem-news',renotify:true,
+      icon:'./icon-192.png',badge:'./icon-192.png',data:{url:'./'}});
+    return true;
+  }catch(e){return false;}
+}
+/* 권한 요청은 반드시 사용자가 버튼을 누른 흐름에서만 (iOS 는 특히 엄격) */
+async function askNotify(){
+  if(typeof Notification==='undefined')return toast('이 브라우저는 알림을 지원하지 않아요',3500);
+  let pm=Notification.permission;
+  if(pm==='default'){try{pm=await Notification.requestPermission();}catch(e){}}
+  if(pm!=='granted')return toast(pm==='denied'
+    ?'차단되어 있어요 — 폰 설정에서 이 앱의 알림을 허용해 주세요'
+    :'알림 권한을 받지 못했어요',4500);
+  CFG.notify=true;saveCfg();paintNews();
+  try{
+    const r=await swReady();
+    if(r)await r.showNotification('알림을 켰어요',{body:'새 사진이 오면 여기로 알려드릴게요',
+      tag:'jsmem-test',icon:'./icon-192.png',badge:'./icon-192.png'});
+  }catch(e){}
+  toast('알림을 켰어요');
+  if(isOn('mSet'))openSettings();
+}
+
+/* ---------------- 화면 전환 ---------------- */
+let VIEW='feed';
+function go(v){
+  VIEW=v;
+  $('vFeed').classList.toggle('hide',v!=='feed');
+  $('vGrid').classList.toggle('hide',v!=='grid');
+  $('vMem').classList.toggle('hide',v!=='mem');
+  $('nFeed').classList.toggle('on',v==='feed');
+  $('nGrid').classList.toggle('on',v==='grid');
+  $('nMem').classList.toggle('on',v==='mem');
+  if(v==='feed')renderFeed(); if(v==='grid')renderGrid(); if(v==='mem')renderMem();
+  LASTSIG=VIEW+'|'+viewSig();
+  paintNews();seenSoon();
+  window.scrollTo(0,0);
+}
+/* 화면에 실제로 영향을 주는 것만 모은 지문 — 바뀐 게 없으면 다시 그리지 않는다.
+   (배경 동기화가 90초마다 화면을 통째로 새로 그려서 사진이 다시 까매지던 원인) */
+let LASTSIG='';
+function viewSig(){
+  return NEWSIG+'/'+CFG.me+'/'+nameOf('a')+'/'+nameOf('b')+'/'+POSTS.map(p=>[
+    p.id,p.ts,p.edited||0,p.caption||'',p.place||'',p.photos.length,
+    (p.comments||[]).length,Object.keys(p.likes||{}).filter(k=>p.likes[k]).sort().join('')
+  ].join('~')).join('|');
+}
+async function refresh(force){
+  await loadPosts();
+  paintDday();
+  paintNews();                          /* 다시 안 그리는 경우에도 배지는 갱신한다 */
+  if(isOn('mUp'))return;                /* 사진 고르는 중 — 내려놓은 사진을 다시 띄우지 않는다 (2026-11-12) */
+  const sig=VIEW+'|'+viewSig();
+  if(!force&&sig===LASTSIG)return;      /* 그대로면 손대지 않음 */
+  LASTSIG=sig;
+  if(VIEW==='feed')renderFeed(); else if(VIEW==='grid')renderGrid(); else renderMem();
+  seenSoon();
+}
+function paintDday(){
+  const el=$('dday');
+  if(!CFG.anniv){el.textContent='';return;}
+  const d0=new Date(CFG.anniv+'T00:00:00');
+  const d1=new Date();d1.setHours(0,0,0,0);
+  const n=Math.round((d1-d0)/86400000)+1;
+  el.textContent=(n>0?'D+'+n:'D'+(n-1));
+}
+
+/* ---------------- 피드 ---------------- */
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 20.5S3.8 15.4 3.8 9.6A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.2 3c0 5.8-8.2 10.9-8.2 10.9z"/></svg>';
+const BUBBLE='<svg viewBox="0 0 24 24"><path d="M20.5 11.5a7.9 7.9 0 0 1-8.5 7.9c-1 0-2-.2-2.9-.5L4 20.5l1.6-4.6A7.7 7.7 0 0 1 4 11.5 8 8 0 0 1 12.3 4a7.9 7.9 0 0 1 8.2 7.5z"/></svg>';
+
+/* 피드는 '올린 순서'(최근에 올린 것이 위), 사진첩은 '사진 날짜순'.
+   POSTS 자체는 날짜순으로 두고(사진첩·추억·D+ 계산이 이 순서를 씀) 피드에서만 다시 세운다.
+   created 가 없는 예전·백업 기록은 날짜로 대신한다 (2026-08-15) */
+function feedPosts(){
+  return POSTS.slice().sort((x,y)=>((y.created||y.ts)-(x.created||x.ts))||(y.ts-x.ts));
+}
+function renderFeed(){
+  const box=$('vFeed');
+  if(!POSTS.length){
+    box.innerHTML=emptyHTML();return;}
+  const list=feedPosts();
+  box.innerHTML=list.map(p=>postHTML(p)).join('');
+  hydrate(box);
+  list.forEach(p=>{if(p.photos.length>1)bindCarousel(p.id);});
+}
+function emptyHTML(){
+  return `<div class="empty">
+    <div class="big"><svg viewBox="0 0 64 64" width="74" height="74" fill="none" style="margin:0 auto">
+      <defs><clipPath id="cpE"><rect x="18" y="21.5" width="25.3" height="25.3" rx="2"/></clipPath></defs>
+      <g transform="rotate(14 36 27.5)"><rect x="22.3" y="13.8" width="27.5" height="27.5" rx="3.3" fill="#241f28"/></g>
+      <g transform="rotate(7 35.5 28)"><rect x="21.8" y="14.3" width="27.5" height="27.5" rx="3.3" fill="#3a3340"/></g>
+      <rect x="15" y="18.5" width="31.3" height="31.3" rx="3.8" fill="#4a4150"/>
+      <rect x="18" y="21.5" width="25.3" height="25.3" rx="2" fill="#2e2833"/>
+      <g clip-path="url(#cpE)">
+        <circle cx="24" cy="27.4" r="2.3" fill="#6f6570"/>
+        <path d="M16.8 47.5 L26.3 36 L31.8 42.1 L36.8 37 L45.5 47.5 Z" fill="#6f6570"/>
+      </g>
+    </svg></div>
+    아직 담긴 사진이 없어요.<br>
+    아래 <b style="color:var(--rose)">＋</b> 를 눌러 첫 사진이나 영상을 올려보세요.<br>
+    <span class="xs" style="display:block;margin-top:14px;line-height:1.7">
+      올린 사진과 영상은 이 폰 안에만 저장됩니다.<br>둘이 같이 보려면 [우리 설정]에서 백업 파일을 주고받으세요.</span>
+  </div>`;
+}
+function postHTML(p){
+  const liked=!!(p.likes&&p.likes[CFG.me]);
+  const nlike=p.likes?Object.keys(p.likes).filter(k=>p.likes[k]).length:0;
+  const cms=p.comments||[];
+  const prev=cms.slice(-2).map(c=>
+    `<div class="cmt"><b class="${c.who}">${esc(nameOf(c.who))}</b>${esc(c.text)}</div>`).join('');
+  /* 피드는 썸네일로 먼저 뜨고, 보이는 카드만 원본으로 바뀐다 (data-up) */
+  /* 영상은 피드에서 대표 장면만 보여주고(자동재생 안 함) 눌러야 재생된다 —
+     data-up 을 주면 안 된다. 원본으로 바꿔치기하는 코드가 영상 파일을 img 에 넣어버린다 */
+  const slides=p.photos.map(pid=>isVid(p,pid)
+    ? `<div><div class="vwrap"><img data-pid="${pid}" data-kind="thumb" alt="">${vbadge(p,pid)}</div></div>`
+    : `<div><img data-pid="${pid}" data-kind="thumb" data-up="full" alt=""></div>`).join('');
+  const dots=p.photos.length>1?
+    `<div class="cdots" id="cd${p.id}">${p.photos.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+     <div class="cnum" id="cn${p.id}">1/${p.photos.length}</div>`:'';
+  return `<article class="post" id="p${p.id}">
+    <div class="p-head">
+      <div class="av ${p.by}">${esc(initOf(p.by))}</div>
+      <div><div class="p-who">${esc(nameOf(p.by))}${isNewPost(p)?'<span class="newpill">NEW</span>':''}</div>
+        <div class="p-when">${esc(kdate(p.ts))}${p.place?' · '+esc(p.place):''}</div></div>
+      <button class="p-more" onclick="openMenu('${p.id}')">&#8943;</button>
+    </div>
+    <div class="carou" onclick="openLight('${p.id}')">
+      <div class="slides" id="sl${p.id}">${slides}</div>${dots}
+    </div>
+    <div class="p-act">
+      <button class="${liked?'liked':''}" onclick="event.stopPropagation();toggleLike('${p.id}')">${HEART}${nlike?nlike:''}</button>
+      <button onclick="openCmt('${p.id}')">${BUBBLE}${cms.length?cms.length:''}</button>
+    </div>
+    <div class="p-body">
+      ${p.caption?`<div class="p-cap"><b>${esc(nameOf(p.by))}</b>${esc(p.caption)}</div>`:''}
+      ${cms.length>2?`<div class="p-allc" onclick="openCmt('${p.id}')">메시지 ${cms.length}개 모두 보기</div>`:''}
+      <div class="p-cmts">${prev}</div>
+      <div class="p-time">${esc(ago(p.created))}</div>
+    </div>
+  </article>`;
+}
+/* 캐러셀 스와이프 */
+function bindCarousel(pid){
+  const el=$('sl'+pid);if(!el)return;
+  let x0=0,dx=0,i=0,w=0,drag=false;
+  const n=el.children.length;
+  const set=(px,anim)=>{el.style.transition=anim?'transform .28s cubic-bezier(.3,.8,.4,1)':'none';
+    el.style.transform='translateX('+px+'px)';};
+  el.addEventListener('touchstart',e=>{drag=true;w=el.clientWidth;x0=e.touches[0].clientX;dx=0;set(-i*w,false);},{passive:true});
+  el.addEventListener('touchmove',e=>{if(!drag)return;dx=e.touches[0].clientX-x0;
+    if((i===0&&dx>0)||(i===n-1&&dx<0))dx*=.32;set(-i*w+dx,false);},{passive:true});
+  el.addEventListener('touchend',()=>{
+    if(!drag)return;drag=false;
+    if(Math.abs(dx)>w*.18)i=Math.max(0,Math.min(n-1,i+(dx<0?1:-1)));
+    set(-i*w,true);
+    const d=$('cd'+pid),c=$('cn'+pid);
+    if(d)[...d.children].forEach((z,j)=>z.classList.toggle('on',j===i));
+    if(c)c.textContent=(i+1)+'/'+n;
+    el._i=i;
+  });
+}
+
+/* ---------------- 좋아요 ---------------- */
+async function toggleLike(id){
+  const p=POSTS.find(x=>x.id===id);if(!p)return;
+  p.likes=p.likes||{};p.likes[CFG.me]=!p.likes[CFG.me];
+  buzz(p.likes[CFG.me]?[14,30,14]:10);
+  await iput('posts',p);
+  const card=$('p'+id);
+  if(card){
+    const btn=card.querySelector('.p-act button');
+    const n=Object.keys(p.likes).filter(k=>p.likes[k]).length;
+    btn.classList.toggle('liked',!!p.likes[CFG.me]);
+    btn.innerHTML=HEART+(n?n:'');
+  }
+  syncSoon();
+}
+
+/* ---------------- 사진첩(그리드) ---------------- */
+function renderGrid(){
+  const box=$('vGrid');
+  if(!POSTS.length){box.innerHTML=emptyHTML();return;}
+  const nPhoto=POSTS.reduce((a,p)=>a+p.photos.length,0);
+  const nVid=POSTS.reduce((a,p)=>a+p.photos.filter(pid=>isVid(p,pid)).length,0);
+  const nCmt=POSTS.reduce((a,p)=>a+(p.comments?p.comments.length:0),0);
+  const first=POSTS[POSTS.length-1];
+  const days=first?Math.max(1,Math.round((Date.now()-new Date(first.ts).getTime())/86400000)+1):0;
+
+  const byMonth={},order=[];
+  POSTS.forEach(p=>{
+    const k=new Date(p.ts).getFullYear()+'년 '+(new Date(p.ts).getMonth()+1)+'월';
+    if(!byMonth[k]){byMonth[k]=[];order.push(k);}
+    p.photos.forEach(pid=>byMonth[k].push({pid,p}));
+  });
+  let html=`<div class="gtop">
+      <div class="gstat"><div class="v">${nPhoto-nVid}</div><div class="l">사진</div></div>
+      ${nVid?`<div class="gstat"><div class="v">${nVid}</div><div class="l">영상</div></div>`:''}
+      <div class="gstat"><div class="v">${POSTS.length}</div><div class="l">기록</div></div>
+      <div class="gstat"><div class="v">${nCmt}</div><div class="l">주고받은 말</div></div>
+    </div>`;
+  order.forEach(k=>{
+    html+=`<div class="gmonth">${esc(k)} <span class="mut">${byMonth[k].length}개</span></div><div class="grid">`;
+    byMonth[k].forEach(o=>{
+      html+=`<div class="cell" onclick="openLight('${o.p.id}','${o.pid}')">
+        <img data-pid="${o.pid}" data-kind="thumb" alt="">
+        ${vbadge(o.p,o.pid)}
+        ${o.p.photos.length>1?'<svg class="multi" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 19.5H5.5A1.5 1.5 0 0 1 4 18V7.5"/></svg>':''}
+      </div>`;
+    });
+    html+='</div>';
+  });
+  box.innerHTML=html;
+  hydrate(box);
+}
+
+/* ---------------- 추억 ---------------- */
+/* 가로로 늘어놓는 작은 칸 — 영상이면 딱지를 얹는다 */
+function stripCell(o){
+  const img=`<img data-pid="${o.pid}" data-kind="thumb" alt="">`;
+  const click=`onclick="openLight('${o.p.id}','${o.pid}')"`;
+  return isVid(o.p,o.pid)
+    ? `<div class="vwrap" ${click} style="width:88px;height:88px;border-radius:11px;overflow:hidden">${img}${vbadge(o.p,o.pid)}</div>`
+    : `<img data-pid="${o.pid}" data-kind="thumb" ${click} alt="">`;
+}
+function renderMem(){
+  const box=$('vMem');
+  if(!POSTS.length){box.innerHTML=emptyHTML();return;}
+  const now=new Date();
+  const md=pad2(now.getMonth()+1)+'-'+pad2(now.getDate());
+  const onThisDay=POSTS.filter(p=>{
+    const d=new Date(p.ts);
+    return pad2(d.getMonth()+1)+'-'+pad2(d.getDate())===md && d.getFullYear()!==now.getFullYear();
+  });
+  let html='';
+  if(onThisDay.length){
+    const ph=[];onThisDay.forEach(p=>p.photos.forEach(pid=>ph.push({pid,p})));
+    html+=`<div class="mcard" style="border-color:rgba(229,185,120,.35);background:linear-gradient(150deg,rgba(229,185,120,.1),var(--card))">
+      <h3>${now.getFullYear()-new Date(onThisDay[0].ts).getFullYear()}년 전 오늘</h3>
+      <div class="s">${esc(kdate(onThisDay[0].ts))} · 사진 ${ph.length}장</div>
+      <div class="strip">${ph.slice(0,12).map(o=>stripCell(o)).join('')}</div>
+    </div>`;
+  }
+  /* 연도별 */
+  const byY={},yo=[];
+  POSTS.forEach(p=>{const y=new Date(p.ts).getFullYear();
+    if(!byY[y]){byY[y]=[];yo.push(y);}byY[y].push(p);});
+  yo.sort((a,b)=>b-a);
+  yo.forEach(y=>{
+    const ps=byY[y];
+    const ph=[];ps.forEach(p=>p.photos.forEach(pid=>ph.push({pid,p})));
+    html+=`<div class="ycard">
+      <div class="yhead"><div class="y">${y}년</div>
+        <div class="c">기록 ${ps.length}개 · 사진 ${ph.length}장</div></div>
+      <div class="ybody"><div class="strip">${ph.slice(0,20).map(o=>stripCell(o)).join('')}</div></div>
+    </div>`;
+  });
+  /* 우리 기록 */
+  const nCmt=POSTS.reduce((a,p)=>a+(p.comments?p.comments.length:0),0);
+  const byWho={a:0,b:0};POSTS.forEach(p=>{byWho[p.by]=(byWho[p.by]||0)+1;});
+  const cWho={a:0,b:0};POSTS.forEach(p=>(p.comments||[]).forEach(c=>{cWho[c.who]=(cWho[c.who]||0)+1;}));
+  html+=`<div class="sect">우리 기록</div><div class="mcard">
+    <div class="row" style="padding:6px 0"><span class="mut sm">사진 올린 사람</span>
+      <span class="sp sm b">${esc(nameOf('a'))} ${byWho.a||0} · ${esc(nameOf('b'))} ${byWho.b||0}</span></div>
+    <div class="row" style="padding:6px 0"><span class="mut sm">메시지 남긴 수</span>
+      <span class="sp sm b">${esc(nameOf('a'))} ${cWho.a||0} · ${esc(nameOf('b'))} ${cWho.b||0}</span></div>
+    <div class="row" style="padding:6px 0"><span class="mut sm">전체 메시지</span>
+      <span class="sp sm b">${nCmt}개</span></div>
+  </div>`;
+  box.innerHTML=html;
+  hydrate(box);
+}
+
+/* ---------------- 업로드 ---------------- */
+let UP=[];   // {full, thumb, url, w, h} · 동영상이면 {vid:true, dur, type, size} 가 붙는다
+const MAXUP=8;   // 한 번에 담을 수 있는 사진·영상 수
+
+/* ── 동영상 (2026-09-16) ──────────────────────────────────────────────
+   · 브라우저에서 영상을 다시 인코딩할 방법이 마땅치 않아 원본을 그대로 넣는다.
+     대신 첫 장면을 뽑아 사진과 똑같은 썸네일(jpeg)을 만들어 피드·그리드에 쓴다.
+   · 동기화는 구글 앱스스크립트에 한 번에 통째로 올리는 구조라 큰 파일이 그대로는 못 간다.
+     그래서 영상만 VCHUNK 크기로 잘라 ph_<id>_v0, _v1 ... 로 나눠 올리고 받을 때 다시 붙인다.
+     조각 개수(n)는 담을 때 계산해 post.meta 에 적어 두므로 받는 쪽이 몇 개인지 안다.
+   · 백업(JSON)은 통째로 base64 라 폰 메모리가 감당 못 한다 — 큰 영상은 빼고 알려준다. */
+const VIDMAX  = 200*1024*1024;   // 한 개 최대 200MB (넘으면 담지 않음)
+const VIDWARN =  60*1024*1024;   // 이 이상이면 동기화가 오래 걸린다고 알려준다
+const VCHUNK  =   3*1024*1024;   // 동기화 조각 크기 3MB
+const EXPVID  =  25*1024*1024;   // 백업에 넣는 영상 한 개 최대 크기
+const EXPVTOT = 150*1024*1024;   // 백업에 넣는 영상 합계 최대
+
+const ICO_PLAY='<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+/* 초 -> 0:07 / 1:23 / 12:05 */
+function dur2(s){
+  s=Math.max(0,Math.round(s||0));
+  const m=Math.floor(s/60);
+  return m+':'+pad2(s%60);
+}
+/* 이 사진칸이 동영상인가 — 기록에 적어둔 meta 로 판단한다 */
+function isVid(p,pid){return !!(p&&p.meta&&p.meta[pid]&&p.meta[pid].v);}
+function vinfo(p,pid){return (p&&p.meta&&p.meta[pid])||null;}
+/* 그리드·추억에서 쓰는 동영상 딱지 */
+function vbadge(p,pid){
+  const m=vinfo(p,pid);
+  if(!m)return '';
+  return `<div class="vplay">${ICO_PLAY}</div>`+
+    (m.dur?`<div class="vb">${ICO_PLAY}${dur2(m.dur)}</div>`:`<div class="vb">${ICO_PLAY}영상</div>`);
+}
+function isVideoFile(f){
+  return /^video\//i.test(f.type||'') || /\.(mp4|mov|m4v|webm|3gp|3gpp|avi|mkv|mpg|mpeg)$/i.test(f.name||'');
+}
+function openUpload(){
+  UP=[];
+  $('upCap').value='';$('upPlace').value='';
+  $('upDate').value=ymd(Date.now());
+  $('upWho').innerHTML=['a','b'].map(w=>
+    `<button data-w="${w}" class="${w===CFG.me?'on':''}" onclick="pickWho('${w}')">${esc(nameOf(w))}</button>`).join('');
+  paintUp();
+  $('mUp').classList.add('on');
+  releaseViews();
+  /* 아이폰은 '누른 그 순간'에만 사진 선택창을 열어준다 — 예전처럼 setTimeout 으로 미루면
+     선택창이 안 뜨거나 늦게 뜰 수 있어 바로 연다 (2026-11-19) */
+  pickFiles();
+}
+/* 아이폰은 사진 선택 화면이 떠 있는 동안 메모리가 모자라면 앱을 강제로 새로 띄운다 → "리셋" (2026-11-12).
+   업로드 창 뒤에 깔린 피드·사진첩 사진(원본 1600px 포함)을 내려놓고, 창을 닫을 때 다시 그린다 */
+function releaseViews(){
+  ['vFeed','vGrid','vMem'].forEach(id=>{const e=$(id);if(e)e.innerHTML='';});
+  dropAllURL();LASTSIG='';
+}
+function closeUpload(noRender){
+  UP.forEach(u=>URL.revokeObjectURL(u.url));UP=[];
+  $('mUp').classList.remove('on');
+  if(!noRender&&UNLOCKED&&!LASTSIG)refresh(true).catch(()=>{});
+}
+function pickWho(w){CFG.me=w;saveCfg();
+  [...$('upWho').children].forEach(b=>b.classList.toggle('on',b.dataset.w===w));}
+/* 사진 선택 input 은 한 개를 문서에 붙여두고 계속 쓴다 (2026-11-19 아이폰 대응).
+   예전엔 매번 만들고 문서에 붙이지 않았는데, 아이폰은 선택창이 떠 있는 동안 그 input 을
+   치워버려서(가비지 정리) 사진을 골라도 onchange 가 안 와 '아무 일도 안 일어나는' 경우가 있었다 */
+function upInput(){
+  let inp=$('upFile');
+  if(!inp){
+    inp=document.createElement('input');
+    inp.id='upFile';inp.type='file';inp.accept='image/*,video/*';inp.multiple=true;
+    inp.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    inp.addEventListener('change',onPicked);
+    document.body.appendChild(inp);
+  }
+  return inp;
+}
+function pickFiles(){
+  const inp=upInput();
+  inp.value='';                  /* 같은 사진을 다시 골라도 change 가 오도록 */
+  inp.click();
+}
+async function onPicked(){
+  const inp=upInput();
+  {
+    const picked=[...inp.files];
+    inp.value='';
+    const room=MAXUP-UP.length;
+    const fs=picked.slice(0,Math.max(0,room));
+    if(!fs.length){
+      toast('한 번에 '+MAXUP+'개까지 담을 수 있어요',2600);return;}
+    if(picked.length>fs.length)
+      toast('한 번에 '+MAXUP+'개까지예요. 앞의 '+fs.length+'개만 담을게요',3000);
+    $('upBar').classList.remove('hide');
+    let done=0,big=0;
+    // 가장 오래된 촬영일을 기본 날짜로
+    let oldest=Infinity;
+    for(const f of fs){
+      if(f.lastModified&&f.lastModified<oldest)oldest=f.lastModified;
+      try{
+        if(isVideoFile(f)&&f.size>VIDMAX){
+          toast('영상이 너무 커요 ('+bytes(f.size)+'). '+bytes(VIDMAX)+'까지만 담을 수 있어요',3600);
+          done++;continue;
+        }
+        const r=await shrink(f);
+        if(r.vid&&r.size>VIDWARN)big++;
+        UP.push(r);
+      }catch(e){toast((isVideoFile(f)?'영상 하나를 읽지 못했어요':'사진 하나를 읽지 못했어요')+
+        ' ('+esc(String(e&&e.message||e||'').slice(0,60))+')',3500);}
+      done++;
+      $('upBar').querySelector('i').style.width=Math.round(done/fs.length*100)+'%';
+      paintUp();
+    }
+    if(isFinite(oldest))$('upDate').value=ymd(oldest);
+    if(big)toast('큰 영상이 있어요. 상대 폰으로 넘어가는 데 시간이 걸릴 수 있어요',3600);
+    setTimeout(()=>{$('upBar').classList.add('hide');$('upBar').querySelector('i').style.width='0%';},400);
+  }
+}
+function paintUp(){
+  const g=$('upGrid');
+  g.innerHTML=UP.map((u,i)=>
+    `<div class="u"><img src="${u.url}" alt=""${u.vid?'':` onclick="openTx(${i})"`}>`+
+    (u.vid?`<div class="vplay">${ICO_PLAY}</div><div class="vb">${ICO_PLAY}${dur2(u.dur)}</div>`
+          :`<button class="tx${u.tx?' on':''}" onclick="openTx(${i})">Aa${u.tx?' ✓':''}</button>`)+
+    `<button class="x" onclick="rmUp(${i})">&times;</button></div>`).join('')
+    +(UP.length<MAXUP?`<div class="u add" onclick="pickFiles()">+</div>`:'');
+  const nv=UP.filter(u=>u.vid).length, np=UP.length-nv;
+  let label='사진첩에 담기';
+  if(UP.length){
+    const part=[];
+    if(np)part.push('사진 '+np+'장');
+    if(nv)part.push('영상 '+nv+'개');
+    label=part.join(' · ')+' 담기';
+  }
+  $('upSave').textContent=label;
+  const c=$('upCnt');if(c)c.textContent=UP.length+' / '+MAXUP;
+  /* 사진이 있으면 글씨 넣기 안내 한 줄 */
+  let h=$('upHint');
+  if(!h){h=document.createElement('div');h.id='upHint';h.className='uphint';g.after(h);}
+  h.textContent=UP.some(u=>!u.vid)?'사진을 누르면 글씨를 넣을 수 있어요 (인스타 스토리처럼)':'';
+}
+function rmUp(i){URL.revokeObjectURL(UP[i].url);UP.splice(i,1);paintUp();}
+
+/* ---------------- 사진에 글씨 넣기 (인스타 스토리식) ----------------
+   - 글씨 여러 개를 사진 아무 데나 놓는다. 누르면 고르고, 끌면 옮긴다.
+   - 글씨는 사진에 '구워 넣는다'(원본·썸네일 jpeg 에 직접 그림) → 동기화·백업은 손댈 것 없음.
+   - 원본 파일(u.src)에서 매번 다시 그리므로 여러 번 고쳐도 화질이 안 깎인다.
+   - 크기 s = 사진 짧은 변 대비 비율, 위치 x,y = 글씨 덩어리 중심의 0~1 상대좌표
+     → 미리보기·원본·썸네일이 같은 모양으로 나온다. */
+const TXCOLS=['#ffffff','#111111','#ffd84d','#ff6f8f','#7aa7ff','#7be0b0'];
+let TXI=-1,TXS=[],TXK=-1,TXB=null,TXBASE=null,TXRAF=0,TXBOX=[];
+function txNew(y){return{t:'',c:'#ffffff',s:.04,st:'shadow',f:'sans',al:'left',x:.5,y:y==null?.5:y};}
+function txCur(){return TXS[TXK]||null;}
+async function openTx(i){
+  const u=UP[i];if(!u||u.vid||!u.src)return;
+  TXI=i;
+  TXS=(u.tx&&u.tx.length)?u.tx.map(o=>Object.assign({},o)):[txNew(.5)];
+  TXK=TXS.length-1;
+  try{TXB=await decode(u.src);}catch(e){return toast('사진을 읽지 못했어요');}
+  /* 미리보기 바탕은 한 번만 축소해 둔다 — 끌 때마다 큰 원본을 다시 그리면 폰이 버벅인다 */
+  const w=TXB.width||TXB.naturalWidth,h=TXB.height||TXB.naturalHeight;
+  const maxW=Math.min(560,window.innerWidth-36),maxH=window.innerHeight*.45;
+  const sc=Math.min(maxW/w,maxH/h),dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=Math.round(w*sc),ch=Math.round(h*sc);
+  TXBASE=document.createElement('canvas');TXBASE.width=Math.round(cw*dpr);TXBASE.height=Math.round(ch*dpr);
+  TXBASE.getContext('2d').drawImage(TXB,0,0,TXBASE.width,TXBASE.height);
+  const cv=$('txCv');cv.width=TXBASE.width;cv.height=TXBASE.height;cv.style.width=cw+'px';cv.style.height=ch+'px';
+  $('txCol').innerHTML=TXCOLS.map(c=>`<button data-c="${c}" style="background:${c}" onclick="txSet('c','${c}')"></button>`).join('');
+  txPaintCtl();txDraw();
+  $('mTx').classList.add('on');
+  if(!txCur().t)setTimeout(()=>$('txT').focus(),250);
+}
+function closeTx(){
+  $('mTx').classList.remove('on');
+  if(TXB&&TXB.close)TXB.close();
+  TXB=null;TXBASE=null;TXI=-1;TXS=[];TXK=-1;
+}
+function txPaintCtl(){
+  const T=txCur()||txNew();
+  $('txT').value=T.t;$('txS').value=T.s*100;
+  [...$('txCol').children].forEach(b=>b.classList.toggle('on',b.dataset.c===T.c));
+  segPick('txSt',T.st);segPick('txF',T.f);segPick('txAl',T.al);
+}
+function txSet(k,v){const T=txCur();if(!T)return;T[k]=v;if(k!=='t')txPaintCtl();txDraw();}
+function txSeg(k,v){txSet(k,v);buzz(8);}
+function txAdd(){
+  /* 새 글씨는 기존 글씨들과 세로로 가장 멀리 떨어진 자리에 놓는다 */
+  const used=TXS.filter(o=>o.t.trim()).map(o=>o.y);
+  const slots=[.82,.18,.5,.66,.34];
+  const y=used.length?slots.reduce((best,v)=>{
+    const d=Math.min(...used.map(u=>Math.abs(u-v))),bd=Math.min(...used.map(u=>Math.abs(u-best)));
+    return d>bd?v:best;},slots[0]):slots[0];
+  const T=txNew(y);
+  const P=txCur();if(P){T.c=P.c;T.s=P.s;T.st=P.st;T.f=P.f;T.al=P.al;}   /* 직전 글씨 모양 이어받기 */
+  TXS.push(T);TXK=TXS.length-1;txPaintCtl();txDraw();
+  setTimeout(()=>$('txT').focus(),60);buzz(8);
+}
+function txDel(){
+  if(TXK<0)return;
+  TXS.splice(TXK,1);
+  if(!TXS.length)TXS=[txNew(.5)];
+  TXK=TXS.length-1;txPaintCtl();txDraw();buzz(8);
+}
+function txDraw(){
+  cancelAnimationFrame(TXRAF);
+  TXRAF=requestAnimationFrame(()=>{
+    const cv=$('txCv');if(!TXBASE)return;
+    const cx=cv.getContext('2d');
+    cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(TXBASE,0,0);
+    TXBOX=TXS.map(T=>drawTxt(cx,cv.width,cv.height,T));
+    /* 고른 글씨는 점선 테두리로 표시 (미리보기에만, 사진에는 안 들어감) */
+    const b=TXBOX[TXK];
+    if(b){
+      cx.save();cx.setLineDash([6,5]);cx.lineWidth=2;cx.strokeStyle='rgba(255,111,143,.95)';
+      cx.strokeRect(b.x0-4,b.y0-4,b.x1-b.x0+8,b.y1-b.y0+8);cx.restore();
+    }else if(txCur()&&!txCur().t.trim()){
+      /* 아직 빈 글씨면 놓일 자리를 안내 */
+      const T=txCur(),fs=Math.min(cv.width,cv.height)*T.s;
+      cx.save();cx.font=`700 ${fs}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+      cx.fillStyle='rgba(255,255,255,.75)';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=fs*.3;
+      cx.fillText('여기에 글씨',T.x*cv.width,T.y*cv.height);cx.restore();
+    }
+  });
+}
+/* 글씨 한 덩어리 그리기 — 미리보기/원본/썸네일 공용. 그린 영역(px)을 돌려준다 */
+function drawTxt(cx,w,h,T){
+  const t=(T&&T.t||'').replace(/\s+$/,'');
+  if(!t.trim())return null;
+  const lines=t.split('\n');
+  const fs=Math.max(8,Math.round(Math.min(w,h)*T.s));
+  cx.save();
+  cx.font=(T.f==='serif'
+    ?`700 ${fs}px 'AppleMyungjo','Nanum Myeongjo','NanumMyeongjo','Batang','Noto Serif KR',serif`
+    :`700 ${fs}px 'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif`);
+  cx.textBaseline='middle';cx.lineJoin='round';cx.textAlign=T.al||'left';
+  const lh=fs*1.3,bw=Math.max(...lines.map(l=>cx.measureText(l).width)),bh=lh*lines.length;
+  const pad=T.st==='box'?fs*.45:fs*.15;
+  /* 사진 밖으로 삐져나가지 않게 중심 좌표를 가둔다 */
+  const hw=Math.min(w/2,bw/2+pad),hh=Math.min(h/2,bh/2+pad);
+  const X=Math.min(w-hw,Math.max(hw,T.x*w)),Y=Math.min(h-hh,Math.max(hh,T.y*h));
+  const lx=T.al==='center'?X:(T.al==='right'?X+bw/2:X-bw/2);
+  const light=txLight(T.c);
+  if(T.st==='box'){
+    cx.fillStyle=light?'rgba(0,0,0,.5)':'rgba(255,255,255,.85)';
+    const r=fs*.35,x0=X-bw/2-pad,y0=Y-bh/2-pad*.6,bw2=bw+pad*2,bh2=bh+pad*1.2;
+    cx.beginPath();
+    if(cx.roundRect)cx.roundRect(x0,y0,bw2,bh2,r);else cx.rect(x0,y0,bw2,bh2);
+    cx.fill();
+  }
+  lines.forEach((l,k)=>{
+    const y=Y-bh/2+lh*(k+.5);
+    if(T.st==='outline'){
+      cx.strokeStyle=light?'rgba(0,0,0,.85)':'rgba(255,255,255,.95)';
+      cx.lineWidth=Math.max(2,fs*.16);cx.strokeText(l,lx,y);
+    }else if(T.st==='shadow'){
+      cx.shadowColor=light?'rgba(0,0,0,.55)':'rgba(255,255,255,.7)';
+      cx.shadowBlur=fs*.25;cx.shadowOffsetY=fs*.04;
+    }
+    cx.fillStyle=T.c;cx.fillText(l,lx,y);
+    cx.shadowColor='transparent';
+  });
+  cx.restore();
+  return{x0:X-bw/2-pad,y0:Y-bh/2-pad,x1:X+bw/2+pad,y1:Y+bh/2+pad};
+}
+function txLight(c){const n=parseInt(c.slice(1),16);
+  return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>140;}
+/* 손가락: 글씨를 누르면 고르고, 끌면 옮긴다. 빈 곳을 누르면 지금 고른 글씨를 그 자리로 */
+(function bindTxDrag(){
+  let on=false,dx=0,dy=0;
+  function pt(e){const cv=$('txCv'),r=cv.getBoundingClientRect();
+    return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,px:(e.clientX-r.left)/r.width*cv.width,py:(e.clientY-r.top)/r.height*cv.height};}
+  function init(){
+    const cv=$('txCv');if(!cv)return;
+    cv.addEventListener('pointerdown',e=>{
+      if(!TXS.length)return;
+      const p=pt(e);
+      let hit=-1;
+      for(let k=TXBOX.length-1;k>=0;k--){const b=TXBOX[k];
+        if(b&&p.px>=b.x0-10&&p.px<=b.x1+10&&p.py>=b.y0-10&&p.py<=b.y1+10){hit=k;break;}}
+      if(hit>=0&&hit!==TXK){TXK=hit;txPaintCtl();}
+      const T=txCur();if(!T)return;
+      /* 글씨를 잡았으면 잡은 지점과 중심의 차이를 유지 (손가락 밑으로 순간이동하지 않게) */
+      dx=hit>=0?T.x-p.x:0;dy=hit>=0?T.y-p.y:0;
+      on=true;cv.setPointerCapture(e.pointerId);
+      T.x=Math.min(1,Math.max(0,p.x+dx));T.y=Math.min(1,Math.max(0,p.y+dy));txDraw();
+    });
+    cv.addEventListener('pointermove',e=>{if(!on)return;const T=txCur(),p=pt(e);
+      T.x=Math.min(1,Math.max(0,p.x+dx));T.y=Math.min(1,Math.max(0,p.y+dy));txDraw();});
+    const end=()=>{on=false;};
+    cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+/* 원본(1600px)·썸네일(480px)을 글씨까지 넣어 다시 만든다 */
+function drawWithTxt(bmp,maxEdge,q,L){
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const sc=Math.min(1,maxEdge/Math.max(w,h));
+  const cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const cx=cv.getContext('2d');
+  cx.fillStyle='#000';cx.fillRect(0,0,cw,ch);
+  cx.drawImage(bmp,0,0,cw,ch);
+  (L||[]).forEach(T=>drawTxt(cx,cw,ch,T));
+  return cvToJpeg(cv,q);
+}
+async function txBake(L){
+  const u=UP[TXI];if(!u||!TXB)return;
+  const btn=$('txOk');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  try{
+    const full=await drawWithTxt(TXB,1600,.82,L),thumb=await drawWithTxt(TXB,480,.75,L);
+    URL.revokeObjectURL(u.url);
+    u.full=full;u.thumb=thumb;u.url=URL.createObjectURL(thumb);
+    u.tx=(L&&L.length)?L.map(o=>Object.assign({},o)):null;
+    paintUp();closeTx();buzz(12);
+  }catch(e){toast('글씨를 넣지 못했어요');}
+  finally{btn.disabled=false;btn.textContent='적용';}
+}
+function applyTx(){txBake(TXS.filter(T=>T.t.trim()));}   /* 빈 글씨는 버린다. 하나도 없으면 원래 사진 */
+function clearTx(){TXS=[];txBake([]);}
+
+/* 이미지 축소 — 원본 1600px q.82 / 썸네일 480px q.75
+   동영상이면 원본은 그대로 두고 첫 장면만 뽑아 썸네일을 만든다 */
+async function shrink(file){
+  if(isVideoFile(file))return await shrinkVideo(file);
+  const bmp=await decode(file);
+  const full=await draw(bmp,1600,.82);
+  const thumb=await draw(bmp,480,.75);
+  const w=bmp.width,h=bmp.height;
+  if(bmp.close)bmp.close();
+  return{full,thumb,w,h,url:URL.createObjectURL(thumb),src:file};
+}
+/* 동영상 — 원본은 손대지 않고 대표 장면 한 컷만 뽑는다.
+   맨 앞 프레임은 까맣게 나오는 경우가 많아 0.6초(또는 길이의 10%) 지점을 쓴다.
+   폰에서 못 뽑는 코덱(HEVC 등)이면 회색 판을 대신 넣어 카드가 깨지지 않게 한다. */
+function shrinkVideo(file){
+  return new Promise(resolve=>{
+    const url=URL.createObjectURL(file);
+    const v=document.createElement('video');
+    let done=false,stage=0;
+
+    /* ── 아이폰 대응 (2026-09-16) ────────────────────────────────────
+       사파리는 화면에 붙어 있지 않은 video 의 프레임을 캔버스로 내주지 않는다.
+       (문서에 없는 요소를 그리면 그냥 까만 판이 나온다)
+       그래서 안 보이는 자리에 실제로 붙여 두고 뽑은 뒤 떼어낸다.
+       muted + playsinline 이라야 사용자가 누르지 않아도 재생이 허용된다. */
+    v.setAttribute('playsinline','');
+    v.setAttribute('webkit-playsinline','');
+    v.setAttribute('muted','');
+    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';
+    /* 화면 밖(-9999px)이나 opacity:0 으로 두면 브라우저가 합성을 건너뛰어
+       프레임 콜백이 오지 않는다 — 보이지 않을 만큼만 작고 투명하게, 화면 안에 둔다 */
+    v.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;'+
+      'opacity:.01;pointer-events:none;z-index:-1';
+    document.body.appendChild(v);
+
+    const cleanup=()=>{
+      try{v.pause();}catch(e){}
+      /* load() 가 남은 리스너를 다시 부르지 않도록 먼저 떼어낸다 */
+      v.onloadeddata=v.onseeked=v.ontimeupdate=v.onerror=null;
+      v.removeAttribute('src');
+      try{v.load();}catch(e){}
+      if(v.parentNode)v.parentNode.removeChild(v);
+      URL.revokeObjectURL(url);
+    };
+    const finish=async(bmp,w,h,dur)=>{
+      if(done)return;done=true;
+      clearTimeout(timer);clearTimeout(t2);
+      let thumb;
+      try{
+        thumb=bmp?await draw(bmp,480,.75):await grayPoster(w,h);
+      }catch(e){thumb=await grayPoster(w,h);}
+      cleanup();
+      resolve({full:file,thumb,w:w||0,h:h||0,url:URL.createObjectURL(thumb),
+        vid:true,dur:dur||0,type:file.type||'video/mp4',size:file.size||0});
+    };
+    /* 어떤 이유로든 20초 안에 못 뽑으면 회색 판으로 넘어간다 (앱이 멈추면 안 된다) */
+    const timer=setTimeout(()=>finish(null,v.videoWidth,v.videoHeight,v.duration),20000);
+    let t2=0;
+
+    /* 뽑은 장면이 사실상 까맣기만 하면 실패로 본다 —
+       사파리는 아직 디코딩이 안 끝나도 seeked 를 먼저 알려줄 때가 있다 */
+    function looksBlank(cv){
+      try{
+        const n=24,c=document.createElement('canvas');
+        c.width=n;c.height=n;
+        const cx=c.getContext('2d');
+        cx.drawImage(cv,0,0,n,n);
+        const d=cx.getImageData(0,0,n,n).data;
+        let max=0;
+        for(let i=0;i<d.length;i+=4){
+          const lum=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;
+          if(lum>max)max=lum;
+        }
+        return max<12;       /* 가장 밝은 점조차 거의 검정 */
+      }catch(e){return false;}
+    }
+    function shot(d,allowRetry){
+      if(done)return;
+      try{
+        /* 크기를 못 읽으면 2x2 짜리 점이 썸네일로 박힌다 — 회색 판으로 넘긴다 */
+        if(!v.videoWidth||!v.videoHeight){
+          if(allowRetry&&stage<2){playGrab(d);return;}
+          finish(null,0,0,d);return;
+        }
+        const cv=document.createElement('canvas');
+        cv.width=v.videoWidth;cv.height=v.videoHeight;
+        cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+        if(looksBlank(cv)){
+          if(allowRetry&&stage<2){playGrab(d);return;}
+          finish(null,v.videoWidth,v.videoHeight,d);return;   /* 까만 판보다 회색 판이 낫다 */
+        }
+        finish(cv,v.videoWidth,v.videoHeight,d);
+      }catch(e){
+        if(allowRetry&&stage<2){playGrab(d);return;}
+        finish(null,v.videoWidth,v.videoHeight,d);
+      }
+    }
+    /* 2단계 — 잠깐 소리 없이 재생해서 진짜 그려진 한 장을 받는다.
+       requestVideoFrameCallback 은 '화면에 그려진 프레임'을 알려줘 가장 확실하다 */
+    function playGrab(d){
+      if(done||stage>=2)return;
+      stage=2;
+      clearTimeout(t2);                      /* 1단계 타이머를 지우고 시작한다 */
+      let fired=false;
+      const take=()=>{if(fired||done)return;fired=true;clearTimeout(t2);
+        try{v.pause();}catch(e){}shot(d,false);};
+      if(v.requestVideoFrameCallback){
+        try{v.requestVideoFrameCallback(()=>take());}catch(e){}
+      }
+      v.ontimeupdate=()=>{if(v.currentTime>0)take();};
+      const pr=v.play();
+      /* 저전력 모드 등으로 재생이 막히면 3초를 기다릴 이유가 없다 — 바로 뽑아본다 */
+      if(pr&&pr.catch)pr.catch(()=>take());
+      t2=setTimeout(take,3000);
+    }
+
+    v.onloadeddata=()=>{
+      if(done||stage)return;
+      stage=1;
+      const d=isFinite(v.duration)?v.duration:0;
+      const at=Math.min(d>0?Math.max(d*0.1,0.1):0.1,0.6);
+      v.onseeked=()=>shot(d,true);
+      try{v.currentTime=at;}catch(e){playGrab(d);}
+      /* 탐색이 안 먹는 브라우저 대비 — 1.5초 안에 소식 없으면 재생으로 넘어간다 */
+      t2=setTimeout(()=>{if(!done&&stage<2)shot(d,true);},1500);
+    };
+    v.onerror=()=>finish(null,0,0,0);
+    v.src=url;
+    try{v.load();}catch(e){}
+  });
+}
+/* 장면을 못 뽑았을 때 쓰는 회색 판 (비율은 알면 맞춰준다) */
+function grayPoster(w,h){
+  const r=(w&&h)?h/w:0.5625;
+  const cw=480,ch=Math.max(1,Math.round(cw*r));
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const cx=cv.getContext('2d');
+  cx.fillStyle='#2a252c';cx.fillRect(0,0,cw,ch);
+  cx.fillStyle='#6b616d';cx.beginPath();
+  cx.moveTo(cw/2-16,ch/2-20);cx.lineTo(cw/2+22,ch/2);cx.lineTo(cw/2-16,ch/2+20);cx.closePath();cx.fill();
+  return cvToJpeg(cv,.75);
+}
+function decode(file){
+  if(window.createImageBitmap){
+    return createImageBitmap(file,{imageOrientation:'from-image'})
+      .catch(()=>createImageBitmap(file)).catch(()=>decodeImg(file));
+  }
+  return decodeImg(file);
+}
+function decodeImg(file){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);res(im);};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'));};
+    im.src=u;
+  });
+}
+function draw(bmp,maxEdge,q){
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const sc=Math.min(1,maxEdge/Math.max(w,h));
+  const cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const cx=cv.getContext('2d');
+  cx.fillStyle='#000';cx.fillRect(0,0,cw,ch);
+  cx.drawImage(bmp,0,0,cw,ch);
+  return cvToJpeg(cv,q);
+}
+/* 캔버스 → jpeg (2026-11-19 아이폰 대응)
+   - 아이폰 사파리는 캔버스 메모리 총량 한도가 있어, 다 쓴 캔버스를 0x0 으로 줄여 바로 놓아준다
+     (GC 를 기다리면 사진 여러 장 고를 때 한도를 넘겨 toBlob 이 null → 빈 사진이 저장됐다)
+   - 결과가 비었으면(한도 초과 등) 빈 사진을 저장하지 말고 실패로 알린다 */
+function cvToJpeg(cv,q){
+  return new Promise((res,rej)=>{
+    const fin=b=>{
+      try{cv.width=0;cv.height=0;}catch(e){}
+      if(!b||b.size<200)return rej(new Error('사진 변환 실패(메모리 부족)'));
+      res(b);
+    };
+    try{
+      if(cv.toBlob)cv.toBlob(b=>{
+        if(b&&b.size>=200)return fin(b);
+        try{fin(dataToBlob(cv,q));}catch(e){fin(null);}
+      },'image/jpeg',q);
+      else fin(dataToBlob(cv,q));
+    }catch(e){fin(null);}
+  });
+}
+function dataToBlob(cv,q){
+  const d=cv.toDataURL('image/jpeg',q),i=d.indexOf(',');
+  const bin=atob(d.slice(i+1));const arr=new Uint8Array(bin.length);
+  for(let j=0;j<bin.length;j++)arr[j]=bin.charCodeAt(j);
+  return new Blob([arr],{type:'image/jpeg'});
+}
+
+async function savePost(){
+  if(!UP.length)return toast('사진이나 영상을 먼저 골라주세요');
+  const btn=$('upSave');btn.disabled=true;btn.innerHTML='<span class="spin"></span> 담는 중...';
+  try{
+    const ids=[],dims={},meta={};
+    for(const u of UP){
+      const pid=uid();
+      if(u.vid){
+        const size=u.full.size||0;
+        await iput('files',{full:u.full,thumb:u.thumb,w:u.w,h:u.h,
+          v:1,dur:u.dur||0,type:u.type||'video/mp4'},pid);
+        /* 조각 개수는 담을 때 정해 기록에 적어 둔다 — 받는 쪽이 몇 개를 받아야 하는지 안다 */
+        meta[pid]={v:1,dur:u.dur||0,type:u.type||'video/mp4',size,
+          n:Math.max(1,Math.ceil(size/VCHUNK))};
+      }else{
+        await iput('files',{full:u.full,thumb:u.thumb,w:u.w,h:u.h},pid);
+        /* 방금 만든 사진은 캐시에 미리 넣어둔다 — 피드로 나가자마자 바로 보이게
+           (영상 원본은 덩치가 커서 objectURL 로 붙들어두지 않는다) */
+        URLC.set('full:'+pid,URL.createObjectURL(u.full));
+      }
+      await iput('thumbs',u.thumb,pid);
+      URLC.set('thumb:'+pid,URL.createObjectURL(u.thumb));
+      dims[pid]={w:u.w||0,h:u.h||0};
+      ids.push(pid);
+    }
+    const dv=$('upDate').value;
+    const post={id:uid(),ts:dv?new Date(dv+'T12:00:00').getTime():Date.now(),
+      created:Date.now(),by:CFG.me,caption:$('upCap').value.trim(),
+      place:$('upPlace').value.trim(),photos:ids,dims,meta,likes:{},comments:[]};
+    await iput('posts',post);
+    closeUpload(true);              /* 그리기는 아래에서 한 번만 */
+    go('feed');await refresh(true);
+    toast('사진첩에 담았어요');
+    buzz([16,40,16]);
+    syncSoon();
+  }catch(e){
+    toast('저장에 실패했어요 ('+esc(String(e&&e.message||e||'').slice(0,60))+') — 저장 공간을 확인해주세요',4500);
+  }finally{btn.disabled=false;paintUp();}
+}
+
+/* ---------------- 메시지(댓글) ---------------- */
+let CID=null;
+function openCmt(id){
+  CID=id;paintCmt();
+  $('mCmt').classList.add('on');
+  setTimeout(()=>{const b=$('cmtBody');b.scrollTop=b.scrollHeight;},60);
+}
+function closeCmt(){$('mCmt').classList.remove('on');CID=null;}
+function paintCmt(){
+  const p=POSTS.find(x=>x.id===CID);if(!p)return;
+  const cs=p.comments||[];
+  $('cWho').className='who '+CFG.me;
+  $('cWho').style.background=CFG.me==='a'?'linear-gradient(135deg,#ff8fa6,#e8547a)':'linear-gradient(135deg,#9dc2ff,#5b8cff)';
+  $('cWho').textContent=initOf(CFG.me);
+  let head=`<div class="row" style="padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:6px">
+      <div class="av ${p.by}">${esc(initOf(p.by))}</div>
+      <div style="flex:1;min-width:0">
+        <div class="sm b">${esc(kdate(p.ts))}${p.place?' · '+esc(p.place):''}</div>
+        <div class="xs mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.caption||'사진 '+p.photos.length+'장')}</div>
+      </div>
+      <img data-pid="${p.photos[0]}" data-kind="thumb" style="width:42px;height:42px;border-radius:10px;object-fit:cover" alt="">
+    </div>`;
+  const body=cs.length?cs.map((c,i)=>
+    `<div class="crow">
+      <div class="av ${c.who}">${esc(initOf(c.who))}</div>
+      <div class="cb"><div class="cn ${c.who}">${esc(nameOf(c.who))}</div>
+        <div class="ct">${esc(c.text)}</div><div class="cd">${esc(ago(c.ts))}</div></div>
+      <button class="cx" onclick="delCmt(${i})">삭제</button>
+    </div>`).join('')
+    :`<div class="empty" style="padding:44px 20px">아직 남긴 말이 없어요.<br>이 사진에 하고 싶은 말을 적어보세요.</div>`;
+  $('cmtBody').innerHTML=head+'<div class="clist">'+body+'</div>';
+  hydrate($('cmtBody'));
+}
+function switchMe(){CFG.me=(CFG.me==='a'?'b':'a');saveCfg();paintCmt();buzz(10);}
+function growTa(t){t.style.height='auto';t.style.height=Math.min(110,t.scrollHeight)+'px';}
+async function addCmt(){
+  const t=$('cText'),v=t.value.trim();
+  if(!v)return;
+  const p=POSTS.find(x=>x.id===CID);if(!p)return;
+  p.comments=p.comments||[];
+  p.comments.push({who:CFG.me,text:v.slice(0,600),ts:Date.now()});
+  await iput('posts',p);
+  t.value='';t.style.height='auto';
+  paintCmt();buzz(12);
+  setTimeout(()=>{const b=$('cmtBody');b.scrollTop=b.scrollHeight;},40);
+  if(VIEW==='feed')renderFeedSoft();
+  syncSoon();
+}
+async function delCmt(i){
+  const p=POSTS.find(x=>x.id===CID);if(!p)return;
+  if(!confirm('이 메시지를 지울까요?'))return;
+  p.comments.splice(i,1);await iput('posts',p);
+  paintCmt();if(VIEW==='feed')renderFeedSoft();
+}
+/* 피드 카드만 살짝 갱신(스크롤 유지) */
+function renderFeedSoft(){
+  const p=POSTS.find(x=>x.id===CID);if(!p)return;
+  const el=$('p'+p.id);if(!el)return;
+  const y=window.scrollY;
+  el.outerHTML=postHTML(p);
+  hydrate($('p'+p.id));
+  if(p.photos.length>1)bindCarousel(p.id);
+  window.scrollTo(0,y);
+}
+
+/* ---------------- 게시물 메뉴 ---------------- */
+let MID=null;
+function openMenu(id){
+  MID=id;
+  const p=POSTS.find(x=>x.id===id);if(!p)return;
+  $('menuBody').innerHTML=`
+    <div class="sm mut" style="text-align:center;margin-bottom:14px">${esc(kdate(p.ts))} · 사진 ${p.photos.length}장</div>
+    <button class="btn" style="margin-bottom:9px" onclick="editPost()">글·날짜·장소 고치기</button>
+    <button class="btn" style="margin-bottom:9px" onclick="openCmt2()">메시지 보기</button>
+    <button class="btn danger" style="margin-bottom:9px" onclick="delPost()">이 기록 지우기</button>
+    <button class="btn ghost mut" onclick="closeMenu()">닫기</button>`;
+  $('mMenu').classList.add('on');
+}
+function closeMenu(){$('mMenu').classList.remove('on');}
+function openCmt2(){const id=MID;closeMenu();setTimeout(()=>openCmt(id),160);}
+function editPost(){
+  const p=POSTS.find(x=>x.id===MID);if(!p)return;
+  $('menuBody').innerHTML=`
+    <div class="fld"><label>남길 말</label>
+      <textarea class="inp" id="edCap" rows="3">${esc(p.caption||'')}</textarea></div>
+    <div class="row" style="gap:9px;margin-bottom:14px">
+      <div style="flex:1.1"><label class="xs mut b" style="display:block;margin-bottom:7px">날짜</label>
+        <input type="date" class="inp" id="edDate" value="${ymd(p.ts)}"></div>
+      <div style="flex:1"><label class="xs mut b" style="display:block;margin-bottom:7px">장소</label>
+        <input type="text" class="inp" id="edPlace" value="${esc(p.place||'')}"></div>
+    </div>
+    <button class="btn primary" onclick="saveEdit()">저장</button>
+    <button class="btn ghost mut" style="margin-top:9px" onclick="closeMenu()">취소</button>`;
+}
+async function saveEdit(){
+  const p=POSTS.find(x=>x.id===MID);if(!p)return;
+  p.caption=$('edCap').value.trim();
+  p.place=$('edPlace').value.trim();
+  const d=$('edDate').value;if(d)p.ts=new Date(d+'T12:00:00').getTime();
+  p.edited=Date.now();
+  await iput('posts',p);closeMenu();await refresh();toast('고쳤어요');syncSoon();
+}
+async function delPost(){
+  const p=POSTS.find(x=>x.id===MID);if(!p)return;
+  if(!confirm('사진 '+p.photos.length+'장과 메시지가 모두 지워져요. 정말 지울까요?'))return;
+  for(const pid of p.photos){await idel('files',pid);await idel('thumbs',pid);
+    dropURL(pid,'thumb');dropURL(pid,'full');}
+  await idel('posts',p.id);
+  const S=sy();if(!S.dels.includes(p.id))S.dels.push(p.id);delete S.posts[p.id];saveCfg();
+  closeMenu();await refresh();toast('지웠어요');syncSoon();
+}
+
+/* ---------------- 라이트박스 ---------------- */
+let LT={ids:[],i:0};
+
+/* 확대해서 보기 (2026-08-30)
+   핀치(두 손가락) · 더블탭 · 마우스 휠로 키우고, 확대한 뒤에는 끌어서 이동한다.
+   확대 중에는 좌우 스와이프와 '탭하면 닫힘'을 끈다 — 안 그러면 들여다보다가
+   엉뚱하게 다음 장으로 넘어가거나 창이 닫혀버린다. */
+const LZ_MAX=5, LZ_DBL=2.5;
+let LZ={sc:1,tx:0,ty:0};
+function ltImg(i){
+  const d=$('ltS').children[i===undefined?LT.i:i];
+  return d?d.querySelector('img'):null;
+}
+/* object-fit:contain 으로 실제 그려진 크기 — 확대 후 이동 한계를 여기서 잡는다 */
+function ltBase(img){
+  const b=$('ltB'), cw=b.clientWidth||1, ch=b.clientHeight||1;
+  const nw=(img&&img.naturalWidth)||0, nh=(img&&img.naturalHeight)||0;
+  if(!nw||!nh)return{w:cw,h:ch,cw:cw,ch:ch,ready:false};
+  const r=Math.min(cw/nw,ch/nh);
+  return{w:nw*r,h:nh*r,cw:cw,ch:ch,ready:true};
+}
+/* 사진이 화면 밖으로 도망가지 않게 이동량을 가둔다 */
+function ltClamp(){
+  const img=ltImg();if(!img)return;
+  const b=ltBase(img);
+  /* 아직 안 뜬 사진은 원래 비율을 모른다 — 그 사이에는 가운데 고정 */
+  const mx=b.ready?Math.max(0,(b.w*LZ.sc-b.cw)/2):0;
+  const my=b.ready?Math.max(0,(b.h*LZ.sc-b.ch)/2):0;
+  LZ.tx=Math.max(-mx,Math.min(mx,LZ.tx));
+  LZ.ty=Math.max(-my,Math.min(my,LZ.ty));
+}
+function ltPaintZoom(anim){
+  const img=ltImg();if(!img)return;
+  img.style.transition=anim?'transform .18s ease-out':'none';
+  img.style.transform='translate('+LZ.tx+'px,'+LZ.ty+'px) scale('+LZ.sc+')';
+  $('light').classList.toggle('zoomed',LZ.sc>1.01);
+  const zb=$('ltZ');if(zb)zb.textContent=LZ.sc.toFixed(1)+'배';
+}
+/* 화면의 한 점을 기준으로 배율을 바꾼다 — 그 점이 손가락 아래 그대로 남는다 */
+function ltZoomAt(sc,px,py,anim){
+  const img=ltImg();if(!img)return;
+  sc=Math.max(1,Math.min(LZ_MAX,sc));
+  const r=$('ltB').getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  if(px===undefined||px===null){px=cx;py=cy;}
+  const k=sc/(LZ.sc||1);
+  LZ.tx=px-cx-(px-cx-LZ.tx)*k;
+  LZ.ty=py-cy-(py-cy-LZ.ty)*k;
+  LZ.sc=sc;
+  if(sc<=1){LZ.tx=0;LZ.ty=0;}
+  ltClamp();
+  ltPaintZoom(anim!==false);
+}
+/* 장을 넘기거나 창을 닫을 때는 모든 장의 확대를 되돌린다 */
+function ltZoomReset(){
+  LZ={sc:1,tx:0,ty:0};
+  const s=$('ltS');
+  if(s)Array.prototype.forEach.call(s.querySelectorAll('img'),im=>{
+    im.style.transition='none';im.style.transform='';});
+  const l=$('light');if(l)l.classList.remove('zoomed');
+  const zb=$('ltZ');if(zb)zb.textContent='1.0배';
+}
+function ltZoomed(){return LZ.sc>1.01;}
+
+async function openLight(postId,photoId){
+  const p=POSTS.find(x=>x.id===postId);if(!p)return;
+  LT.ids=p.photos.slice();
+  LT.i=photoId?Math.max(0,p.photos.indexOf(photoId)):(($('sl'+postId)&&$('sl'+postId)._i)||0);
+  /* 영상은 여기서만 진짜 재생한다 (피드·그리드는 대표 장면만) */
+  $('ltS').innerHTML=LT.ids.map(pid=>isVid(p,pid)
+    ? `<div><video data-pid="${pid}" data-kind="full" data-poster="1" data-hold="1" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video></div>`
+    : `<div><img data-pid="${pid}" data-kind="full" alt=""></div>`).join('');
+  $('ltF').innerHTML=(p.caption?esc(p.caption)+'<br>':'')+
+    `<span style="opacity:.75;font-size:12px">${esc(kdate(p.ts))}${p.place?' · '+esc(p.place):''}</span>`;
+  ltZoomReset();
+  /* 사진이 뒤늦게 뜨면 그때 비율을 알게 된다 — 이동 한계를 다시 잡아준다 */
+  Array.prototype.forEach.call($('ltS').querySelectorAll('img'),im=>
+    im.addEventListener('load',()=>{if(ltZoomed()){ltClamp();ltPaintZoom(false);}},{once:true}));
+  await hydrate($('ltS'));
+  paintLt();
+  $('light').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+/* 보고 있지 않은 칸의 영상은 멈춘다 (소리가 겹치거나 뒤에서 계속 도는 걸 막는다) */
+function ltStopVideos(exceptIdx){
+  const vs=$('ltS').querySelectorAll('video');
+  Array.prototype.forEach.call(vs,(v,i)=>{
+    if(exceptIdx!==undefined&&i===exceptIdx)return;
+    try{v.pause();}catch(e){}
+  });
+}
+function paintLt(){
+  $('ltS').style.transition='none';
+  $('ltS').style.transform='translateX('+(-LT.i*100)+'%)';
+  $('ltN').textContent=(LT.i+1)+' / '+LT.ids.length;
+  ltStopVideos(LT.i);
+  ltOpenVideo(LT.i);
+}
+/* 영상 원본은 덩치가 커서 한 기록의 영상을 전부 물면 메모리를 크게 먹는다.
+   보고 있는 칸에 온 영상만 그때 물린다 (2026-09-16) */
+function ltOpenVideo(i){
+  const box=$('ltS').children[i];
+  if(!box)return;
+  const v=box.querySelector('video[data-hold]');
+  if(!v)return;
+  delete v.dataset.hold;
+  hydrate(box);
+}
+function closeLight(){
+  ltReleaseVideos();
+  ltZoomReset();
+  $('light').classList.remove('on');document.body.style.overflow='';
+}
+/* 영상 원본은 한 개가 수십 MB 라 캐시에 붙들어두면 폰이 버티지 못한다.
+   창을 닫을 때 재생을 멈추고 objectURL 까지 놓아준다 (2026-09-16 검수) */
+function ltReleaseVideos(){
+  const vs=$('ltS').querySelectorAll('video');
+  Array.prototype.forEach.call(vs,v=>{
+    try{v.pause();}catch(e){}
+    const pid=v.dataset.pid;
+    v.removeAttribute('src');
+    try{v.load();}catch(e){}
+    if(pid)dropURL(pid,'full');
+  });
+}
+(function bindLt(){
+  const b=$('ltB'),s=$('ltS');
+  let x0=0,y0=0,dx=0,w=0,drag=false;      /* 한 손가락 — 스와이프 또는 (확대 중이면) 이동 */
+  let pan=false,ptx=0,pty=0;
+  let pinch=false,d0=0,sc0=1;             /* 두 손가락 — 핀치 확대 */
+  let lastTap=0,tapT=null,lastX=0,lastY=0;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  const mid =t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+
+  b.addEventListener('touchstart',e=>{
+    /* 영상 재생 막대를 만지는 중이면 스와이프·확대 제스처를 잡지 않는다 (2026-09-16) */
+    if(e.target&&e.target.tagName==='VIDEO'){drag=false;pinch=false;pan=false;return;}
+    if(e.touches.length===2){
+      pinch=true;drag=false;pan=false;
+      d0=dist(e.touches)||1;sc0=LZ.sc;
+      e.preventDefault();
+      return;
+    }
+    if(pinch)return;
+    drag=true;w=b.clientWidth;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;
+    pan=ltZoomed();ptx=LZ.tx;pty=LZ.ty;
+  },{passive:false});
+
+  b.addEventListener('touchmove',e=>{
+    if(pinch&&e.touches.length===2){
+      const m=mid(e.touches);
+      ltZoomAt(sc0*(dist(e.touches)/d0),m.x,m.y,false);
+      e.preventDefault();
+      return;
+    }
+    if(!drag)return;
+    if(pan){                              /* 확대 중 — 사진을 끌어서 본다 */
+      LZ.tx=ptx+(e.touches[0].clientX-x0);
+      LZ.ty=pty+(e.touches[0].clientY-y0);
+      ltClamp();ltPaintZoom(false);
+      e.preventDefault();
+      return;
+    }
+    dx=e.touches[0].clientX-x0;
+    const n=LT.ids.length;
+    if((LT.i===0&&dx>0)||(LT.i===n-1&&dx<0))dx*=.3;
+    s.style.transition='none';
+    s.style.transform='translateX(calc('+(-LT.i*100)+'% + '+dx+'px))';
+  },{passive:false});
+
+  b.addEventListener('touchend',e=>{
+    if(pinch){
+      const left=(e.touches&&e.touches.length)||0;
+      if(left===0){
+        pinch=false;
+        if(LZ.sc<=1.01)ltZoomAt(1,undefined,undefined,true);   /* 1배 밑으로 줄이면 되돌린다 */
+      }else if(left===1){
+        /* 한 손가락만 남았다 — 핀치를 끝내고 그 손가락으로 이어서 움직인다.
+           여기서 좌표를 다시 잡지 않으면 남은 손가락이 먹통이 된다 */
+        pinch=false;drag=true;w=b.clientWidth;
+        x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;
+        pan=ltZoomed();ptx=LZ.tx;pty=LZ.ty;
+      }
+      return;
+    }
+    if(!drag)return;drag=false;
+    if(pan){
+      pan=false;
+      const tp=(e.changedTouches&&e.changedTouches[0])||null;
+      /* 끌어서 옮겼으면 여기서 끝. 제자리에서 뗐으면 아래 탭 판정으로 넘긴다
+         — 안 그러면 확대한 뒤에는 두 번 두드려도 원래 크기로 못 돌아온다 */
+      if(!tp||Math.hypot(tp.clientX-x0,tp.clientY-y0)>=6)return;
+    }
+    if(Math.abs(dx)>w*.18){
+      LT.i=Math.max(0,Math.min(LT.ids.length-1,LT.i+(dx<0?1:-1)));
+      ltZoomReset();
+    }
+    s.style.transition='transform .26s cubic-bezier(.3,.8,.4,1)';
+    s.style.transform='translateX('+(-LT.i*100)+'%)';
+    $('ltN').textContent=(LT.i+1)+' / '+LT.ids.length;
+    if(Math.abs(dx)<6){
+      /* 탭 — 두 번 두드리면 확대/원래대로, 한 번이면 (확대 안 했을 때만) 닫기.
+         닫기를 300ms 미루는 건 두 번째 두드림을 기다리기 위해서다 */
+      const now=Date.now();
+      const t=(e.changedTouches&&e.changedTouches[0])||null;
+      const tx=t?t.clientX:0, ty=t?t.clientY:0;
+      const near=Math.hypot(tx-lastX,ty-lastY)<40;   /* 같은 자리를 두 번 두드렸을 때만 확대 */
+      if(now-lastTap<300&&near){
+        clearTimeout(tapT);lastTap=0;
+        if(ltZoomed())ltZoomAt(1,undefined,undefined,true);
+        else ltZoomAt(LZ_DBL,t?tx:undefined,t?ty:undefined,true);
+      }else{
+        lastTap=now;lastX=tx;lastY=ty;clearTimeout(tapT);
+        tapT=setTimeout(()=>{if(!ltZoomed())closeLight();},300);
+      }
+    }
+  });
+
+  /* 전화가 오거나 시스템 제스처가 가로채면 touchend 없이 끊긴다.
+     플래그를 그대로 두면 그 다음 스와이프·핀치가 통째로 먹통이 된다 */
+  b.addEventListener('touchcancel',()=>{
+    pinch=false;drag=false;pan=false;
+    s.style.transition='transform .26s cubic-bezier(.3,.8,.4,1)';
+    s.style.transform='translateX('+(-LT.i*100)+'%)';
+    ltClamp();ltPaintZoom(true);
+  });
+
+  /* 데스크톱 — 휠 확대, 더블클릭 토글, 확대 중 끌어서 이동 */
+  b.addEventListener('wheel',e=>{
+    if(!$('light').classList.contains('on'))return;
+    e.preventDefault();
+    ltZoomAt(LZ.sc*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY,false);
+  },{passive:false});
+  b.addEventListener('dblclick',e=>{
+    if(ltZoomed())ltZoomAt(1,undefined,undefined,true);
+    else ltZoomAt(LZ_DBL,e.clientX,e.clientY,true);
+  });
+  let md=false,mx0=0,my0=0,mtx=0,mty=0;
+  b.addEventListener('mousedown',e=>{
+    if(!ltZoomed())return;
+    md=true;mx0=e.clientX;my0=e.clientY;mtx=LZ.tx;mty=LZ.ty;e.preventDefault();
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!md)return;
+    LZ.tx=mtx+(e.clientX-mx0);LZ.ty=mty+(e.clientY-my0);
+    ltClamp();ltPaintZoom(false);
+  });
+  window.addEventListener('mouseup',()=>{md=false;});
+  document.documentElement.addEventListener('mouseleave',()=>{md=false;});
+})();
+
+/* ---------------- 설정 ---------------- */
+async function openSettings(){
+  const est=await usage();
+  const nPhoto=POSTS.reduce((a,p)=>a+p.photos.length,0);
+  const S=sy();
+  $('setBody').innerHTML=`
+    <div class="fld"><label>두 사람 이름</label>
+      <div class="row" style="gap:9px">
+        <input class="inp" id="stA" value="${esc(CFG.names.a)}" maxlength="6" placeholder="정">
+        <input class="inp" id="stB" value="${esc(CFG.names.b)}" maxlength="6" placeholder="승">
+      </div></div>
+    <div class="fld"><label>지금 쓰는 사람 (메시지 작성자)</label>
+      <div class="seg" id="stMe">
+        <button data-w="a" class="${CFG.me==='a'?'on':''}" onclick="setMe('a')">${esc(CFG.names.a)}</button>
+        <button data-w="b" class="${CFG.me==='b'?'on':''}" onclick="setMe('b')">${esc(CFG.names.b)}</button>
+      </div></div>
+    <div class="fld"><label>기념일 (상단 D+ 표시)</label>
+      <input type="date" class="inp" id="stAnniv" value="${esc(CFG.anniv||'')}"></div>
+
+    <div class="sect" style="margin-left:0">잠금</div>
+    <div class="tog"><div><div class="b sm">나갔다 오면 자동 잠금</div>
+      <div class="xs mut">다른 앱 갔다 돌아오면 다시 비밀번호</div></div>
+      <div class="sw ${CFG.lockOnHide?'on':''}" id="swLock" onclick="this.classList.toggle('on')"></div></div>
+    <div class="fld" style="margin-top:14px"><label>자동 잠금까지</label>
+      <div class="seg" id="stAuto">
+        ${[['0','바로'],['60','1분'],['120','2분'],['600','10분']].map(([v,t])=>
+          `<button data-v="${v}" class="${String(CFG.autolock)===v?'on':''}" onclick="segPick('stAuto','${v}')">${t}</button>`).join('')}
+      </div></div>
+    <div class="tog"><div><div class="b sm">진동 피드백</div></div>
+      <div class="sw ${CFG.vib?'on':''}" id="swVib" onclick="this.classList.toggle('on')"></div></div>
+
+    <div class="sect" style="margin-left:0">새 소식 알림</div>
+    <div class="tog"><div><div class="b sm">알림 받기</div>
+      <div class="xs mut">${esc(notifyHint())}</div></div>
+      <div class="sw ${CFG.notify?'on':''}" id="swNoti" onclick="this.classList.toggle('on')"></div></div>
+    ${(typeof Notification==='undefined'||Notification.permission==='granted')?'':
+      '<button class="btn" style="margin-top:10px" onclick="askNotify()">알림 켜기</button>'}
+    <div class="xs mut" style="margin-top:10px;line-height:1.7">
+      상대가 올린 사진·메시지 개수가 <b style="color:var(--txt)">피드 탭에 숫자</b>로 뜨고,
+      새 것에는 <b style="color:var(--txt)">NEW</b> 딱지가 붙어요.
+      앱을 완전히 닫아둔 동안에는 알림이 오지 않아요.
+    </div>
+    <button class="btn" style="margin-top:14px" onclick="changeCode()">비밀번호 바꾸기</button>
+
+    <button class="btn primary" style="margin-top:16px" onclick="saveSet()">저장</button>
+
+    <div class="sect" style="margin-left:0">둘이 같이 보기 (자동 동기화)</div>
+    <div class="card" style="background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;font-size:13px;line-height:1.7;color:var(--dim)">
+      사진은 폰에서 <b style="color:var(--txt)">암호로 잠근 뒤</b> 올라가요. 구글도, 주소를 주운 사람도
+      내용은 못 봅니다. 열쇠가 되는 <b style="color:var(--txt)">공유 암호</b>는 서버로 가지 않고
+      두 폰에만 있어요 — 그래서 <b style="color:var(--txt)">양쪽에 똑같이</b> 넣어야 합니다.
+    </div>
+    <div class="fld" style="margin-top:12px"><label>동기화 주소 (Apps Script /exec)</label>
+      <input class="inp" id="syUrl" value="${esc(S.url)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div class="fld"><label>접속 열쇠 (스크립트에 넣은 값)</label>
+      <input class="inp" id="sySec" value="${esc(S.secret)}" placeholder="백엔드 setSecret 값"></div>
+    <div class="fld"><label>공유 암호 (둘이 약속한 문장 · 8자 이상)</label>
+      <input class="inp" type="password" id="syPass" value="${esc(S.pass)}" placeholder="사진을 여는 열쇠"></div>
+    <div class="tog"><div><div class="b sm">자동 동기화</div>
+      <div class="xs mut">켜두면 버튼을 누를 필요가 없어요 — 앱을 열 때, 다른 앱 갔다 올 때,
+        사진·메시지를 남길 때, 그리고 보고 있는 동안 20초~1분마다 알아서 주고받아요</div></div>
+      <div class="sw ${S.auto?'on':''}" id="swSync" onclick="this.classList.toggle('on')"></div></div>
+    <div class="xs mut" style="margin-top:10px" id="syncState">${S.at?('마지막 동기화 '+ago(S.at)):'아직 동기화한 적 없음'}</div>
+    <div class="btn2" style="margin-top:10px">
+      <button class="btn" onclick="syncTest()">연결 테스트</button>
+      <button class="btn primary" onclick="syncManual()">지금 동기화</button>
+    </div>
+    <button class="btn ghost" style="margin-top:8px" onclick="syncSave()">동기화 설정만 저장</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="syncReset()">처음부터 다시 맞추기</button>
+
+    <div class="sect" style="margin-left:0">파일로 주고받기 (동기화 없이)</div>
+    <div class="card" style="background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;font-size:13px;line-height:1.7;color:var(--dim)">
+      <b style="color:var(--txt)">백업 내보내기</b> 로 만든 파일을 카톡 등으로 보내고,
+      상대가 <b style="color:var(--txt)">백업 불러오기</b> 하면 됩니다. 겹치는 사진은 자동으로 걸러져요.
+    </div>
+    <div class="btn2" style="margin-top:10px">
+      <button class="btn" onclick="doExport()">백업 내보내기</button>
+      <button class="btn" onclick="pickImport()">백업 불러오기</button>
+    </div>
+
+    <div class="sect" style="margin-left:0">저장 공간</div>
+    <div class="card" style="background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px">
+      <div class="row sm"><span class="mut">사진</span><span class="sp b">${nPhoto}장 · 기록 ${POSTS.length}개</span></div>
+      <div class="row sm" style="margin-top:7px"><span class="mut">앱이 쓰는 용량</span><span class="sp b">${est.usedTxt}</span></div>
+      <div class="bar" style="margin-top:10px"><i style="width:${est.pct}%"></i></div>
+      <div class="xs mut">${est.quotaTxt} 중 ${est.pct}% 사용 · ${est.persist?'저장 보호 켜짐':'저장 보호 꺼짐(폰 정리 시 지워질 수 있어요)'}</div>
+    </div>
+    <div class="xs mut" style="text-align:center;margin:18px 0 6px;line-height:1.7">
+      6자리 코드는 <b>폰을 남이 집었을 때</b>를 막는 잠금이에요.<br>
+      사진은 서버에 올라가지 않지만, 소중한 건 <b>백업</b>을 꼭 남겨두세요.
+    </div>
+    <button class="btn ghost danger" style="margin-top:6px" onclick="wipeAll()">모든 사진·기록 지우기</button>
+    <div class="xs" style="text-align:center;color:var(--dim);margin-top:14px;
+      padding:9px;border:1px solid var(--line);border-radius:10px">버전 ${BUILD} · 뒤로가기 보호 ${guardArmed?'켜짐':'꺼짐'}</div>
+    <div style="height:10px"></div>`;
+  $('mSet').classList.add('on');
+}
+function closeSettings(){$('mSet').classList.remove('on');}
+function segPick(id,v){[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+function segGet(id){const b=$(id).querySelector('button.on');return b?b.dataset.v:null;}
+function setMe(w){CFG.me=w;saveCfg();[...$('stMe').children].forEach(b=>b.classList.toggle('on',b.dataset.w===w));
+  /* 누가 '나'인지 바뀌면 새 소식의 기준도 통째로 뒤집힌다 — 여기서 한 번 맞춰둔다 */
+  markSeen();snapSeen();}
+function saveSet(){
+  CFG.names.a=($('stA').value.trim()||'정').slice(0,6);
+  CFG.names.b=($('stB').value.trim()||'승').slice(0,6);
+  CFG.anniv=$('stAnniv').value||'';
+  CFG.lockOnHide=$('swLock').classList.contains('on');
+  CFG.vib=$('swVib').classList.contains('on');
+  const sn=$('swNoti');if(sn)CFG.notify=sn.classList.contains('on');
+  if(!CFG.notify){try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{});}catch(e){}}
+  CFG.autolock=+segGet('stAuto');
+  saveCfg();closeSettings();refresh();toast('저장했어요');
+}
+async function changeCode(){
+  const a=prompt('새 비밀번호 6자리를 입력하세요');
+  if(a===null)return;
+  if(!/^\d{6}$/.test(a))return toast('숫자 6자리로 입력해주세요');
+  const b=prompt('한 번 더 입력하세요');
+  if(b!==a)return toast('두 번 입력한 값이 달라요');
+  CFG.codeHash=await sha(a);saveCfg();
+  toast('비밀번호를 바꿨어요');
+}
+async function usage(){
+  let used=0,quota=0,persist=false;
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      const e=await navigator.storage.estimate();used=e.usage||0;quota=e.quota||0;}
+    if(navigator.storage&&navigator.storage.persisted)persist=await navigator.storage.persisted();
+  }catch(e){}
+  return{used,quota,persist,
+    usedTxt:used?bytes(used):'계산 불가',
+    quotaTxt:quota?bytes(quota):'용량 정보 없음',
+    pct:quota?Math.min(100,Math.round(used/quota*100)):0};
+}
+
+/* ---------------- 백업 ---------------- */
+function blobToB64(b){return new Promise(res=>{
+  const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.readAsDataURL(b);});}
+function b64ToBlob(s,type){
+  const bin=atob(s||'');const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:type||'image/jpeg'});}
+
+async function doExport(){
+  if(!POSTS.length)return toast('내보낼 사진이 없어요');
+  toast('<span class="spin"></span> 백업 만드는 중...',60000);
+  try{
+    const files={};
+    /* 백업은 통째로 base64 문자열이라 큰 영상을 넣으면 폰이 못 버틴다.
+       한 개 EXPVID, 합계 EXPVTOT 까지만 넣고 나머지는 대표 장면만 남긴 뒤 몇 개인지 알려준다 */
+    let vtot=0,skipped=0;
+    for(const p of POSTS)for(const pid of p.photos){
+      const f=await fileOf(pid);if(!f)continue;
+      const rec={thumb:await blobToB64(f.thumb),w:f.w,h:f.h};
+      if(f.v){
+        const sz=(f.full&&f.full.size)||0;
+        rec.v=1;rec.dur=f.dur||0;rec.type=f.type||'video/mp4';
+        if(sz<=EXPVID&&vtot+sz<=EXPVTOT){rec.full=await blobToB64(f.full);vtot+=sz;}
+        else{rec.noFull=1;skipped++;}
+      }else{
+        rec.full=await blobToB64(f.full);
+      }
+      files[pid]=rec;
+    }
+    const pack={app:'정승메모리',ver:2,at:Date.now(),
+      names:CFG.names,anniv:CFG.anniv,posts:POSTS,files};
+    const blob=new Blob([JSON.stringify(pack)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='정승메모리_백업_'+ymd(Date.now())+'.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast('백업 파일 '+bytes(blob.size)+' 저장 완료'+
+      (skipped?'<br>영상 '+skipped+'개는 너무 커서 대표 장면만 넣었어요':''),skipped?5200:2600);
+  }catch(e){toast('백업에 실패했어요');}
+}
+function pickImport(){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='application/json,.json';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)doImport(f);};
+  inp.click();
+}
+async function doImport(file){
+  toast('<span class="spin"></span> 불러오는 중...',60000);
+  try{
+    const pack=JSON.parse(await file.text());
+    if(!pack||!pack.posts||!pack.files)throw new Error('형식');
+    const have=new Set(POSTS.map(p=>p.id));
+    let np=0,nf=0,nov=0;
+    for(const pid of Object.keys(pack.files)){
+      if(await ihas('files',pid))continue;
+      const f=pack.files[pid];
+      const thumb=b64ToBlob(f.thumb);
+      if(f.v){
+        if(f.full){
+          await iput('files',{full:b64ToBlob(f.full,f.type||'video/mp4'),thumb,w:f.w,h:f.h,
+            v:1,dur:f.dur||0,type:f.type||'video/mp4'},pid);
+        }else{
+          /* 원본이 빠진 영상(백업 크기 제한)은 대표 장면만 넣는다.
+             files 에는 넣지 않는다 — 넣어버리면 동기화가 '이미 있다'고 보고
+             상대 폰에 있는 원본을 영영 받아오지 않는다 (2026-09-16 검수) */
+          nov++;
+        }
+      }else{
+        await iput('files',{full:b64ToBlob(f.full),thumb,w:f.w,h:f.h},pid);
+      }
+      await iput('thumbs',thumb,pid);
+      nf++;
+    }
+    for(const p of pack.posts){
+      if(have.has(p.id)){
+        /* 같은 기록이면 메시지·좋아요만 합치기 */
+        const mine=POSTS.find(x=>x.id===p.id);
+        const seen=new Set((mine.comments||[]).map(c=>c.who+'|'+c.ts+'|'+c.text));
+        (p.comments||[]).forEach(c=>{const k=c.who+'|'+c.ts+'|'+c.text;
+          if(!seen.has(k)){mine.comments=mine.comments||[];mine.comments.push(c);seen.add(k);}});
+        (mine.comments||[]).sort((x,y)=>x.ts-y.ts);
+        mine.likes=Object.assign({},p.likes||{},mine.likes||{});
+        if(p.meta)mine.meta=Object.assign({},p.meta,mine.meta||{});   /* 영상 정보 보존 */
+        await iput('posts',mine);
+      }else{await iput('posts',p);np++;}
+    }
+    await refresh(true);
+    closeSettings();
+    toast('기록 '+np+'개 · 사진 '+nf+'장을 새로 담았어요'+
+      (nov?'<br>영상 '+nov+'개는 대표 장면만 들어왔어요':''),nov?5200:2600);
+    syncSoon();
+  }catch(e){toast('파일을 읽을 수 없어요');}
+}
+async function wipeAll(){
+  if(!confirm('모든 사진과 메시지가 사라져요. 정말 지울까요?'))return;
+  if(!confirm('되돌릴 수 없습니다. 백업은 만들어 두셨나요?'))return;
+  for(const p of POSTS){
+    for(const pid of p.photos){await idel('files',pid);await idel('thumbs',pid);}
+    await idel('posts',p.id);}
+  dropAllURL();await refresh(true);closeSettings();toast('모두 지웠어요');
+}
+
+/* =====================================================================
+   동기화 (E2E 암호화)
+   - 사진·글은 폰에서 AES-256-GCM 으로 암호화한 뒤에만 올라간다.
+     열쇠는 두 사람이 약속한 "공유 암호"에서 만들어지고 서버로 절대 안 간다.
+     따라서 구글도, 링크와 접속열쇠를 주운 사람도 내용은 볼 수 없다.
+   - 서버(구글 드라이브)는 암호문 우편함일 뿐. 평문 원본은 각자 폰에만 남는다.
+   ===================================================================== */
+const SALT='jsmemory.sync.v1', ITER=200000;
+let EARLY=0;   /* 이번 받기에서 대표 장면만 먼저 받은 영상 수 */
+let KEYC=null, KEYC_FOR='', SYNCING=false, SYNCT=null, SYNCING_AT=0;
+const POLL_MS=20000;          /* 확인 주기의 최소 간격(가장 바쁠 때) */
+const POLL_MAX=60000;         /* 조용하면 여기까지 늘린다 (2026-08-30: 2분 -> 1분) */
+const SYNC_MAX=180000;        /* 이 시간을 넘겨 붙잡고 있으면 죽은 것으로 본다 */
+let POLL_GAP=POLL_MS, POLL_AT=0;
+/* 주고받은 게 있으면 다시 바짝, 아무것도 없으면 두 배씩 늘려 서버 호출을 아낀다 */
+function pollGap(active){
+  POLL_GAP=active?POLL_MS:Math.min(POLL_GAP*2,POLL_MAX);
+}
+function pollNow(){POLL_GAP=POLL_MS;POLL_AT=0;}   /* 사용자가 움직이면 즉시 다시 확인 */
+
+/* 다른 앱에 가 있는 동안의 확인 규칙 (2026-08-20)
+   예전엔 '화면을 보고 있을 때'만 확인해서, 정작 시스템 알림이 필요한 상황(다른 앱 보는 중)에는
+   확인 자체를 안 했다 — 알림 코드가 사실상 안 돌았다.
+   그렇다고 계속 돌리면 Apps Script 하루 한도와 배터리가 걸리므로 조건을 셋 건다:
+   ① 알림을 실제로 띄울 수 있을 때만 (권한 없으면 확인해봐야 알릴 방법이 없다)
+   ② 나간 지 20분 안쪽만 (브라우저는 몇 분 지나면 페이지를 얼려서 어차피 안 돈다)
+   ③ 간격은 90초 (화면 볼 때의 20초보다 느슨하게) */
+const BG_GAP=90000, BG_WINDOW=20*60000;
+function shouldPoll(now,vis){
+  if(!(UNLOCKED&&syncOn()&&sy().auto))return false;
+  if(vis)return now-POLL_AT>=POLL_GAP;
+  if(!notifyOn())return false;
+  if(!hidAt||now-hidAt>BG_WINDOW)return false;
+  return now-POLL_AT>=BG_GAP;
+}
+/* 만에 하나 SYNCING 이 굳어도 앱을 껐다 켤 필요가 없도록 풀어준다.
+   이때 회차 번호를 올려서, 나중에 뒤늦게 깨어난 옛 동기화가 새 동기화의
+   잠금을 대신 풀어버리거나 옛 결과를 화면에 덮어쓰지 못하게 한다 (2026-08-15) */
+let SYNCRUN=0;
+/* 동기화 진행상황을 설정 화면 상태줄에 보여주고, 살아 있다는 표시(SYNCING_AT)를 갱신한다 (2026-11-19)
+   — 재설치 후 수백 건을 받는 동안 화면에 아무 변화가 없어 멈춘 것처럼 보였다 */
+function syncProg(m){
+  if(SYNCING)SYNCING_AT=Date.now();
+  try{const b=$('syncState');if(b)b.textContent=m;}catch(e){}
+}
+function kickSync(){
+  if(SYNCING&&SYNCING_AT&&Date.now()-SYNCING_AT>SYNC_MAX){SYNCING=false;SYNCRUN++;}
+}
+
+function sy(){ /* 설정 접근 + 구버전 보정 */
+  if(!CFG.sync)CFG.sync=cfgDefault().sync;
+  const d=cfgDefault().sync;
+  for(const k in d) if(CFG.sync[k]===undefined)CFG.sync[k]=d[k];
+  if(!CFG.sync.dev){CFG.sync.dev=Math.random().toString(36).slice(2,8);saveCfg();}
+  return CFG.sync;
+}
+function syncOn(){const s=sy();return !!(s.url&&s.secret&&s.pass);}
+
+/* --- 열쇠/암복호 --- */
+async function syncKey(){
+  const s=sy();
+  if(KEYC&&KEYC_FOR===s.pass)return KEYC;
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(s.pass),'PBKDF2',false,['deriveKey']);
+  KEYC=await crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt:enc.encode(SALT),iterations:ITER,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  KEYC_FOR=s.pass;
+  return KEYC;
+}
+async function encU8(u8){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await syncKey(),u8));
+  const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o;
+}
+async function decU8(u8){
+  const iv=u8.slice(0,12),ct=u8.slice(12);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},await syncKey(),ct));
+}
+function u8ToB64(u8){let s='';const CH=0x8000;
+  for(let i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));
+  return btoa(s);}
+function b64ToU8(b){const bin=atob(b||'');const a=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+const blobToU8=async b=>new Uint8Array(await b.arrayBuffer());
+
+/* --- 서버 통신 --- */
+/* 반드시 시간제한을 건다 (2026-08-15).
+   예전엔 응답이 안 오면 fetch 가 끝나지 않았고, 그러면 syncNow 의 finally 에
+   영영 도달하지 못해 SYNCING 이 true 로 굳었다. 그 뒤로는 자동이든 수동이든
+   모든 동기화가 조용히 무시됐다 — "동기화가 안 된다"의 진짜 원인. */
+async function ftimeout(url,opts,ms){
+  const ac=new AbortController();
+  const t=setTimeout(()=>ac.abort(),ms);
+  try{
+    return await fetch(url,Object.assign({signal:ac.signal},opts||{}));
+  }catch(e){
+    if(e&&e.name==='AbortError')throw new Error('서버 응답이 없어요 (시간 초과)');
+    throw new Error('연결에 실패했어요 — 네트워크를 확인해 주세요');
+  }finally{clearTimeout(t);}
+}
+async function sreq(action,params){
+  const s=sy();
+  const q=new URLSearchParams(Object.assign({action,secret:s.secret},params||{}));
+  const ms=(action==='get')?45000:20000;      /* 사진 받기는 크니 넉넉히 */
+  const r=await ftimeout(s.url+'?'+q.toString(),{redirect:'follow'},ms);
+  const j=await readJson(r);
+  if(j.error)throw new Error(j.error);
+  return j;
+}
+/* 서버가 JSON 대신 오류 페이지(HTML)를 주면 r.json() 이 엉뚱한 문구로 터진다 → 상태코드로 알린다 */
+async function readJson(r){
+  const t=await r.text();
+  try{return JSON.parse(t);}
+  catch(e){throw new Error('서버 응답 오류 ('+r.status+(/<html/i.test(t)?' · HTML':'')+')');}
+}
+async function spush(name,u8){
+  const s=sy();
+  /* text/plain 이라 프리플라이트(OPTIONS) 없이 통과 */
+  const r=await ftimeout(s.url,{method:'POST',redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'push',secret:s.secret,name,data:u8ToB64(u8)})},60000);
+  const j=await readJson(r);
+  if(j.error)throw new Error(j.error);
+  return j;
+}
+
+/* --- 무엇이 바뀌었는지 판단 --- */
+function postSig(p){
+  return [p.ts,p.caption||'',p.place||'',p.edited||0,
+    (p.comments||[]).length,Object.keys(p.likes||{}).sort().join(',')].join('|');
+}
+
+/* --- 받은 이벤트를 로컬에 반영 (백업 불러오기와 같은 병합 규칙) --- */
+async function applyEvent(ev){
+  const s=sy();
+  if(ev.t==='del'){
+    if(!s.dels.includes(ev.id))s.dels.push(ev.id);
+    /* 같은 회차에 방금 받은 기록일 수도 있으니 저장소에서 직접 찾는다 */
+    const rec=POSTS.find(x=>x.id===ev.id)||await iget('posts',ev.id);
+    if(rec){for(const pid of (rec.photos||[])){await idel('files',pid);await idel('thumbs',pid);
+      dropURL(pid,'thumb');dropURL(pid,'full');}
+      await idel('posts',ev.id);}
+    /* 'DEL' 로 표시해 둔다 (2026-08-15).
+       예전엔 이 자리에서 지워버려서, 상대의 삭제를 받은 폰이 다음 동기화 때
+       같은 삭제를 되쏘고 → 상대가 또 되쏘는 무한 메아리가 생겼다. */
+    s.posts[ev.id]='DEL';
+    return {del:1};
+  }
+  if(ev.t!=='post'||!ev.post)return {};
+  if(s.dels.includes(ev.post.id))return {};          /* 지운 건 되살리지 않는다 */
+
+  const p=ev.post, mine=POSTS.find(x=>x.id===p.id)||await iget('posts',p.id);
+  if(!mine){await iput('posts',p);return {add:1};}
+
+  /* 메시지 합치기 (who|ts|text 중복 제거) */
+  const seen=new Set((mine.comments||[]).map(c=>c.who+'|'+c.ts+'|'+c.text));
+  (p.comments||[]).forEach(c=>{const k=c.who+'|'+c.ts+'|'+c.text;
+    if(!seen.has(k)){mine.comments=mine.comments||[];mine.comments.push(c);seen.add(k);}});
+  (mine.comments||[]).sort((x,y)=>x.ts-y.ts);
+  mine.likes=Object.assign({},p.likes||{},mine.likes||{});
+  /* 글·날짜·장소는 나중에 고친 쪽이 이김 */
+  if((p.edited||0)>(mine.edited||0)){
+    mine.caption=p.caption;mine.place=p.place;mine.ts=p.ts;mine.edited=p.edited;
+  }
+  await iput('posts',mine);
+  return {merge:1};
+}
+
+/* --- 내려받기 --- */
+/* 여러 건을 조금씩 동시에 받아온다 — 한 건씩 줄 세우면 왕복시간이 그대로 쌓인다.
+   결과는 넣은 순서 그대로 돌려주므로, 반영 순서(병합 규칙)는 그대로 지켜진다. */
+async function pool(items,n,fn){
+  const out=new Array(items.length);
+  let i=0;
+  const worker=async()=>{
+    while(i<items.length){const k=i++;
+      try{out[k]={v:await fn(items[k])};}catch(e){out[k]={e};}}
+  };
+  await Promise.all(Array.from({length:Math.min(n,items.length)},worker));
+  return out;
+}
+async function syncPull(){
+  const s=sy();
+  let got=0,bad=0;
+  /* 서버는 한 번에 300건까지만 준다 — 앱을 새로 깔면 쌓인 기록이 많아 한 번에 다 못 받았다.
+     300건이 꽉 차서 오면 커서를 옮겨 이어서 받는다 (2026-11-19) */
+  for(let page=0;page<100;page++){
+  syncProg('기록 목록 받는 중...');
+  const {files}=await sreq('list',{since:s.cursor||0});
+  let maxTs=s.cursor||0,stopAt=null;
+
+  files.forEach(f=>{if(f.ts>maxTs)maxTs=f.ts;});
+  /* 서버도 ts 순으로 주지만, 순서가 어긋나면 커서를 엉뚱한 데 놓게 되므로 여기서도 한 번 세운다 */
+  files.sort((a,b)=>(a.ts-b.ts));
+  const evs=files.filter(f=>f.name.indexOf('_'+s.dev+'_')<0);   /* 내가 올린 건 건너뜀 */
+
+  /* 내려받기는 동시에(4개), 반영은 순서대로 */
+  let evDone=0;
+  const fetched=await pool(evs,4,async f=>{
+    const r=await sreq('get',{id:f.id});
+    evDone++;if(evDone%10===0||evDone===evs.length)syncProg('기록 받는 중 '+(got+evDone)+'건');
+    return JSON.parse(new TextDecoder().decode(await decU8(b64ToU8(r.data))));
+  });
+  for(let k=0;k<evs.length;k++){
+    const g=fetched[k];
+    /* 못 읽은 건(암호 불일치 등)은 표시만 남기고 다음 동기화에서 다시 시도 */
+    if(g.e){bad++;if(stopAt===null)stopAt=evs[k].ts;continue;}
+    try{
+      const res=await applyEvent(g.v);
+      if(res.add||res.merge||res.del)got++;
+    }catch(e){bad++;if(stopAt===null)stopAt=evs[k].ts;}
+  }
+  /* 실패한 지점 앞까지만 커서를 옮긴다 — 나중에 암호를 고치면 놓친 것도 들어온다 */
+  s.cursor=(stopAt!==null)?Math.max(0,stopAt-1):maxTs;
+  saveCfg();
+  if(files.length<300||stopAt!==null)break;
+  }
+
+  /* 글은 왔는데 사진이 없는 것들 채워넣기 */
+  await loadPosts();
+  const need=[],seen={};
+  for(const p of POSTS){
+    for(const pid of (p.photos||[])){
+      if(seen[pid])continue;seen[pid]=1;
+      if(await ihas('files',pid))continue;    /* 있는지만 확인 — 원본을 꺼내오지 않는다 */
+      need.push({pid,dim:(p.dims&&p.dims[pid])||{w:0,h:0},meta:(p.meta&&p.meta[pid])||null});
+    }
+  }
+  /* 사진은 크니 2장씩만, 영상이 끼어 있으면 1개씩 (아이폰 메모리 — 2026-11-12) */
+  let phDone=0;EARLY=0;
+  if(need.length)syncProg('사진 받는 중 0 / '+need.length);
+  const done=await pool(need,need.some(o=>o.meta&&o.meta.v)?1:2,async o=>{
+    try{return await fillOne(o);}finally{phDone++;syncProg('사진 받는 중 '+phDone+' / '+need.length);}
+  });
+  async function fillOne(o){
+    /* 영상은 조각으로 나뉘어 올라와 있다 — n 개를 순서대로 받아 다시 붙인다 (2026-09-16) */
+    if(o.meta&&o.meta.v){
+      /* 대표 장면부터 받아 둔다 — 원본 조각이 아직 다 안 올라왔어도 카드는 보인다 (2026-11-20) */
+      if(!(await ihas('thumbs',o.pid))){
+        try{
+          const r0=await sreq('get',{name:'ph_'+o.pid+'_t'});
+          if(r0&&r0.data){await iput('thumbs',new Blob([await decU8(b64ToU8(r0.data))],{type:'image/jpeg'}),o.pid);EARLY++;}
+        }catch(e){}
+      }
+      /* n 을 아는 기록이면 그만큼만 받고, 모르면 조각이 끊길 때까지 받는다.
+         n 을 믿고 1개만 받으면 잘린 영상이 저장된다 (2026-09-16 검수) */
+      const n=o.meta.n>0?o.meta.n:0, parts=[];
+      const CAP=400;                      /* 안전장치 — 3MB x 400 = 1.2GB 를 넘기지 않는다 */
+      /* 마지막 조각이 서버에 있는지부터 본다 (2026-11-20) — 보내는 쪽이 아직 올리는 중이면
+         앞 조각을 매번 다시 받느라 시간·데이터를 버리지 않고 다음 동기화로 미룬다 */
+      let last=null;
+      if(n){
+        try{last=await sreq('get',{name:'ph_'+o.pid+'_v'+(n-1)});}catch(e){last=null;}
+        if(!last||!last.data)throw new Error('영상 아직 올라오는 중');
+      }
+      for(let i=0;i<(n||CAP);i++){
+        syncProg('영상 받는 중 '+(i+1)+(n?' / '+n:''));
+        let r;
+        if(n&&i===n-1)r=last;
+        else{try{r=await sreq('get',{name:'ph_'+o.pid+'_v'+i});}catch(e){r=null;}}
+        if(!r||!r.data){
+          if(n)throw new Error('조각 없음');   /* 개수를 아는데 빈다 = 아직 다 안 올라옴 */
+          break;                                /* 개수를 모르면 여기까지가 끝 */
+        }
+        parts.push(new Blob([await decU8(b64ToU8(r.data))]));   /* 조각은 바로 Blob 으로 — 큰 배열을 쌓아두지 않는다 */
+      }
+      if(!parts.length)throw new Error('조각 없음');
+      const rt=await sreq('get',{name:'ph_'+o.pid+'_t'});
+      if(!rt||!rt.data)throw new Error('대표 장면 없음');
+      const thumb=new Blob([await decU8(b64ToU8(rt.data))],{type:'image/jpeg'});
+      const full=new Blob(parts,{type:o.meta.type||'video/mp4'});
+      await iput('files',{full,thumb,w:o.dim.w,h:o.dim.h,
+        v:1,dur:o.meta.dur||0,type:o.meta.type||'video/mp4'},o.pid);
+      await iput('thumbs',thumb,o.pid);
+      return true;
+    }
+    const [rf,rt]=await Promise.all([
+      sreq('get',{name:'ph_'+o.pid+'_f'}), sreq('get',{name:'ph_'+o.pid+'_t'})]);
+    const full=new Blob([await decU8(b64ToU8(rf.data))],{type:'image/jpeg'});
+    const thumb=new Blob([await decU8(b64ToU8(rt.data))],{type:'image/jpeg'});
+    await iput('files',{full,thumb,w:o.dim.w,h:o.dim.h},o.pid);
+    await iput('thumbs',thumb,o.pid);
+    return true;
+  }
+  let photos=0,pfail=0,perr='';done.forEach(r=>{if(r&&r.v)photos++;else if(r&&r.e){pfail++;if(!perr)perr=String(r.e.message||r.e);}});
+  return {got,photos,bad,pfail,perr,early:EARLY};
+}
+
+/* --- 올리기 --- */
+async function syncPush(){
+  const s=sy();
+  let sent=0,photos=0;
+
+  /* 1) 삭제 알림 */
+  for(const id of s.dels.slice()){
+    if(s.posts[id]==='DEL')continue;
+    const body=new TextEncoder().encode(JSON.stringify({t:'del',id,at:Date.now()}));
+    await spush('ev_'+Date.now()+'_'+s.dev+'_'+Math.random().toString(36).slice(2,7),await encU8(body));
+    s.posts[id]='DEL';sent++;saveCfg();
+  }
+
+  /* 2) 새로 만들었거나 바뀐 기록 (2026-11-12 개편)
+     - 최근에 올린 것부터 보낸다 (예전엔 사진 날짜순이라 옛 날짜로 올린 새 기록이 뒤로 밀렸다)
+     - 한 건이 실패해도 다음 건은 계속 보낸다. 예전엔 큰 영상 하나가 실패하면 그 뒤 기록이 전부 멈췄다 */
+  if(!s.vparts||typeof s.vparts!=='object')s.vparts={};
+  const fails=[];
+  for(const p of feedPosts()){
+    const sig=postSig(p);
+    if(s.posts[p.id]===sig)continue;
+    try{
+
+    /* 영상이 낀 기록은 대표 장면과 글을 먼저 보낸다 (2026-11-20).
+       예전엔 영상 조각을 전부 올린 뒤에야 기록을 보내서, 아이폰이 큰 영상을 올리는 동안
+       (또는 중간에 앱을 닫아 멈추면) 상대 폰에는 아무것도 안 보였다.
+       이제 상대는 카드(대표 장면 + ▶)를 먼저 보고, 영상 원본은 다 올라오는 대로 채워진다 */
+    if(!s.early||typeof s.early!=='object')s.early={};
+    const vPend=(p.photos||[]).filter(pid=>p.meta&&p.meta[pid]&&p.meta[pid].v&&!s.photos.includes(pid));
+    if(vPend.length&&!s.early[p.id]){
+      for(const pid of vPend){
+        const f=await iget('files',pid);
+        if(f&&f.thumb)await spush('ph_'+pid+'_t',await encU8(await blobToU8(f.thumb)));
+      }
+      const pre=Object.assign({},p,{dims:p.dims||{}});
+      const pb=new TextEncoder().encode(JSON.stringify({t:'post',post:pre}));
+      await spush('ev_'+Date.now()+'_'+s.dev+'_'+Math.random().toString(36).slice(2,7),await encU8(pb));
+      s.early[p.id]=1;saveCfg();
+    }
+
+    /* 사진 먼저 (한 번 올리면 끝) */
+    const dims={};
+    for(const pid of (p.photos||[])){
+      const known=(p.dims&&p.dims[pid])||null;
+      /* 이미 올린 사진이고 크기도 아는 사진이면 원본을 다시 읽지 않는다 */
+      if(known&&s.photos.includes(pid)){dims[pid]=known;continue;}
+      const f=await iget('files',pid);
+      if(!f)continue;
+      dims[pid]=known||{w:f.w||0,h:f.h||0};
+      if(s.photos.includes(pid))continue;
+      if(f.v){
+        /* 영상은 한 번에 올리면 앱스스크립트가 못 받는다 — VCHUNK 로 잘라 순서대로 올린다.
+           조각 개수는 담을 때 post.meta 에 적어 두었으므로 받는 쪽이 그대로 읽어 붙인다 */
+        /* 영상 전체를 메모리에 올리지 않는다 — 3MB 조각만 잘라 읽는다 (아이폰 강제 재시작 원인, 2026-11-12).
+           끊겼다 다시 하면 올린 조각 다음부터 이어 올린다 (vparts) */
+        const vb=f.full, size=vb.size||0;
+        const n=Math.max(1,Math.ceil(size/VCHUNK));
+        for(let i=Math.min(s.vparts[pid]||0,n);i<n;i++){
+          if(document.visibilityState==='visible')
+            toast('<span class="spin"></span> 영상 보내는 중 '+(i+1)+' / '+n+' — 다 갈 때까지 앱을 켜 두세요',20000);
+          syncProg('영상 보내는 중 '+(i+1)+' / '+n);
+          await spush('ph_'+pid+'_v'+i,await encU8(await blobToU8(vb.slice(i*VCHUNK,Math.min(size,(i+1)*VCHUNK)))));
+          s.vparts[pid]=i+1;saveCfg();
+        }
+        await spush('ph_'+pid+'_t',await encU8(await blobToU8(f.thumb)));
+        /* 담을 때 계산한 조각 수와 실제가 어긋나면 받는 쪽이 못 붙인다 — 실제 값으로 맞춰 둔다 */
+        if(p.meta&&p.meta[pid]&&p.meta[pid].n!==n){p.meta[pid].n=n;await iput('posts',p);}
+      }else{
+        await spush('ph_'+pid+'_f',await encU8(await blobToU8(f.full)));
+        await spush('ph_'+pid+'_t',await encU8(await blobToU8(f.thumb)));
+      }
+      if(f.v&&document.visibilityState==='visible')toast('영상을 다 보냈어요',2500);
+      s.photos.push(pid);delete s.vparts[pid];photos++;saveCfg();
+    }
+
+    const post=Object.assign({},p,{dims});
+    const body=new TextEncoder().encode(JSON.stringify({t:'post',post}));
+    await spush('ev_'+Date.now()+'_'+s.dev+'_'+Math.random().toString(36).slice(2,7),await encU8(body));
+    s.posts[p.id]=sig;delete s.early[p.id];sent++;saveCfg();
+    }catch(e){fails.push(String(e&&e.message||e));}
+  }
+  /* 보낸 건 이미 기록됐다. 못 보낸 건 알려서 배지에 남기고 다음 동기화에서 다시 시도 */
+  return {sent,photos,fails};
+}
+
+/* --- 한 번 동기화 --- */
+/* 보내기와 받기를 따로 감싼다 (2026-08-15).
+   예전엔 둘을 한 try 에 묶어서, 받기가 실패하면 보내기가 아예 실행되지 않았다.
+   그래서 내가 올린 사진이 서버로 나가지도 못한 채 상대는 계속 못 보는 일이 생겼다.
+   보내기를 먼저 하는 이유 — 내 것이 빨리 나가야 상대가 다음 확인 때 바로 본다. */
+async function syncNow(loud){
+  if(!syncOn()){if(loud)toast('설정에서 동기화 주소와 공유 암호를 먼저 넣어주세요',3000);return;}
+  /* 사진 고르는 중(업로드 창)에는 자동 동기화를 쉰다 — 영상 송수신이 메모리를 잡아 아이폰이 앱을 재시작시킨다.
+     담기를 누르면 savePost 가 창을 닫고 syncSoon 으로 바로 보낸다 (2026-11-12) */
+  if(!loud&&isOn('mUp'))return;
+  kickSync();
+  if(SYNCING){if(loud)toast('이미 받는 중이에요 — 설정 화면 상태 글씨에 진행이 보여요',3500);return;}
+  SYNCING=true;SYNCING_AT=Date.now();
+  const run=++SYNCRUN;                 /* 내 회차 — 도중에 강제해제되면 번호가 바뀐다 */
+  const badge=$('syncState');
+  if(badge)badge.textContent='동기화 중...';
+  if(loud)toast('<span class="spin"></span> 주고받는 중...',60000);
+
+  let push={sent:0,photos:0}, pull={got:0,photos:0,bad:0};
+  let errs=[];
+  try{
+    try{ push=await syncPush();
+      if(push.fails&&push.fails.length)errs.push('보내기: '+push.fails.length+'건 못 보냄 ('+push.fails[0]+')'); }
+    catch(e){ errs.push('보내기: '+String(e.message||e)); }
+    try{ pull=await syncPull(); }
+    catch(e){ errs.push('받기: '+String(e.message||e)); }
+
+    sy().at=Date.now();saveCfg();
+    try{ await refresh(pull.photos>0||pull.early>0); }   /* 사진만 뒤늦게 채워진 경우엔 다시 그려야 보인다 */
+    catch(e){}
+
+    /* 내가 뒤늦게 깨어난 옛 회차라면 받아온 내용만 반영하고 조용히 물러난다 */
+    if(run!==SYNCRUN)return;
+
+    /* 오간 게 있으면 바짝 붙어서 확인하고, 조용하면 간격을 늘린다 */
+    pollGap(!errs.length&&!!(pull.got||pull.photos||push.sent||push.photos));
+
+    if(errs.length){
+      const msg=errs.join(' / ');
+      if(badge)badge.textContent='실패: '+msg;
+      if(loud)toast('동기화 실패 — '+esc(msg),4000);
+    }else if(pull.bad){
+      const w='못 읽은 항목 '+pull.bad+'건 — 두 폰의 공유 암호가 다를 수 있어요';
+      if(badge)badge.textContent=w;
+      if(loud)toast(w,4500);
+    }else{
+      if(badge)badge.textContent=pull.pfail?('방금 동기화됨 · 못 받은 사진 '+pull.pfail+'장 ('+pull.perr+')'):'방금 동기화됨';
+      if(loud){
+        const bits=[];
+        if(pull.got)bits.push('받은 기록 '+pull.got+'개');
+        if(pull.photos)bits.push('받은 사진 '+pull.photos+'장');
+        if(push.sent)bits.push('보낸 기록 '+push.sent+'개');
+        if(push.photos)bits.push('보낸 사진 '+push.photos+'장');
+        if(pull.pfail)bits.push('못 받은 사진 '+pull.pfail+'장 ('+esc(pull.perr)+') — 다시 누르면 이어 받아요');
+        toast(bits.length?bits.join(' · '):'이미 최신이에요');
+      }
+    }
+    /* 새로 받은 게 있으면 알린다 (조용한 동기화일 때만)
+       — 보고 있으면 화면 배너, 다른 앱에 가 있으면 시스템 알림 */
+    /* 자동 동기화에서 내 사진을 못 보냈으면 조용히 넘기지 않는다 (2026-11-19) —
+       예전엔 설정 화면 상태 글씨에만 남아 '올렸는데 상대가 못 본다'를 아무도 몰랐다 */
+    if(!loud&&push.fails&&push.fails.length&&document.visibilityState==='visible'){
+      toast('사진을 상대에게 아직 못 보냈어요 ('+esc(push.fails[0]).slice(0,60)+') — 설정 > 지금 동기화',5000);
+    }
+    const news=paintNews();
+    if(!loud&&!errs.length&&(pull.got||pull.photos)){
+      if(document.visibilityState==='visible'){
+        toast(pull.photos?('새 사진 '+pull.photos+'장이 도착했어요'):'새 소식이 있어요');
+        buzz(10);
+      }else{
+        notifyNews(news);
+      }
+    }
+  }finally{ if(run===SYNCRUN){SYNCING=false;SYNCING_AT=0;} }
+}
+/* 글·메시지 바뀐 뒤 잠깐 모아서 한 번.
+   2.5초는 "올리고 바로 홈으로 나가는" 흔한 동작에서 요청이 통째로 날아갔다 → 1.2초로 줄이고,
+   앱을 벗어날 때는 남은 예약을 즉시 실행한다(syncFlush). */
+function syncSoon(){
+  if(!syncOn()||!sy().auto)return;
+  pollNow();                      /* 내가 뭔가 했으면 상대도 곧 움직인다 — 확인 간격을 되돌린다 */
+  clearTimeout(SYNCT);SYNCT=setTimeout(()=>syncNow(false),1200);
+}
+function syncFlush(){
+  if(!syncOn()||!sy().auto)return;
+  if(SYNCT){clearTimeout(SYNCT);SYNCT=null;}
+  kickSync();
+  if(!SYNCING)syncNow(false);
+}
+
+/* --- 설정 화면 동작 --- */
+function syncSave(){
+  const s=sy();
+  const oldKey=s.url+'|'+s.pass;
+  s.url=$('syUrl').value.trim();
+  s.secret=$('sySec').value.trim();
+  s.pass=$('syPass').value;
+  if(oldKey!==s.url+'|'+s.pass)s.vparts={};   /* 다른 열쇠로 이어 올리면 조각이 섞인다 */
+  s.auto=$('swSync').classList.contains('on');
+  KEYC=null;saveCfg();
+  if(s.pass&&s.pass.length<8)return toast('공유 암호는 8자 이상을 권해요',3000);
+  toast('동기화 설정 저장');
+}
+async function syncTest(){
+  syncSave();
+  if(!syncOn())return toast('주소·접속열쇠·공유 암호를 모두 넣어주세요',3000);
+  toast('<span class="spin"></span> 연결 확인 중...',25000);
+  try{const b=$('syncState');if(b)b.textContent='연결 확인 중...';}catch(e){}
+  try{
+    await sreq('ping',{});
+    const st=await sreq('stat',{});
+    $('syncState').textContent='연결됨 · 보관함 '+st.photos+'장 / '+st.mb+'MB';
+    toast('연결됐어요');
+  }catch(e){
+    $('syncState').textContent='연결 실패';
+    toast('연결 실패 — '+esc(String(e.message||e)),4000);
+  }
+}
+async function syncManual(){syncSave();await syncNow(true);}
+function syncReset(){
+  if(!confirm('받은 기록 표시를 지우고 처음부터 다시 주고받을까요? (사진이 사라지진 않아요)'))return;
+  const s=sy();s.cursor=0;s.posts={};s.photos=[];s.vparts={};s.early={};saveCfg();
+  toast('다음 동기화에서 전부 다시 맞춰요');
+}
+
+/* ---------------- 공통 ---------------- */
+function closeAllSheets(){
+  ['mUp','mCmt','mSet','mMenu'].forEach(i=>$(i).classList.remove('on'));
+  $('light').classList.remove('on');document.body.style.overflow='';
+}
+[['mUp',closeUpload],['mCmt',closeCmt],['mSet',closeSettings],['mMenu',closeMenu]].forEach(([id,fn])=>{
+  $(id).addEventListener('click',e=>{if(e.target===$(id))fn();});
+});
+$('cText').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addCmt();}});
+
+/* ---------------- 안드로이드 뒤로가기 ----------------
+   PWA에서 뒤로가기를 그냥 두면 앱이 통째로 닫힌다.
+   히스토리에 '가드'를 하나 깔아두고, 뒤로가기를 '지금 열린 화면 닫기'로 해석한다. */
+function guardPush(){try{history.pushState({jm:1},'');}catch(e){}}
+/* ★ Chrome은 '사용자가 화면을 건드리기 전에' 쌓인 히스토리 항목을 가짜로 보고
+   뒤로가기에서 통째로 건너뛴다(history manipulation intervention).
+   그래서 앱이 뜨자마자가 아니라 '첫 터치' 순간에 가드를 깐다. */
+let guardArmed=false;
+function armGuard(){if(guardArmed)return;guardArmed=true;guardPush();}
+['pointerdown','touchstart','click','keydown'].forEach(t=>
+  document.addEventListener(t,armGuard,{once:true,passive:true}));
+function isOn(id){const e=$(id);return !!(e&&e.classList.contains('on'));}
+let backAt=0;
+window.addEventListener('popstate',function(){
+  if(isOn('light')){                                        // 1) 사진 크게 보기
+    guardPush();
+    if(ltZoomed()){ltZoomAt(1,undefined,undefined,true);return;}  //    확대 중이면 먼저 원래 크기로
+    closeLight();return;}                                   //    그 다음 눌러야 닫힘
+  if(isOn('mMenu')){guardPush();closeMenu();return;}        // 2) 열린 시트부터 닫기
+  if(isOn('mCmt')){guardPush();closeCmt();return;}
+  if(isOn('mUp')){                                          //    올리려던 사진은 확인 후에만 버림
+    guardPush();
+    if(UP.length&&!confirm('고른 사진 '+UP.length+'장을 버리고 닫을까요?'))return;
+    closeUpload();return;}
+  if(isOn('mSet')){guardPush();closeSettings();return;}
+  if(!UNLOCKED)return;                                      // 3) 잠금화면이면 그냥 나가게
+  if(VIEW!=='feed'){guardPush();go('feed');return;}         // 4) 다른 탭이면 피드로
+  if(Date.now()-backAt>2000){                               // 5) 피드에서 한 번 더 눌러야 종료
+    backAt=Date.now();guardPush();toast('한 번 더 누르면 앱이 닫혀요');return;}
+});
+
+/* ---------------- 시작 ---------------- */
+const BUILD='2026-11-20a';
+(async function boot(){
+  /* 예전엔 이 안에서 한 군데라도 실패하면 나머지가 통째로 건너뛰어졌다.
+     특히 loadPosts() 가 실패하면 아래 동기화 타이머가 아예 등록되지 않아서
+     "빈 화면" 과 "자동 동기화 안 됨" 이 한꺼번에 일어났다. 이제 단계별로 감싼다. */
+  try{
+    /* 이 기능이 처음 들어온 폰 — 지금까지 쌓인 것은 다 본 걸로 둔다 (배지 폭탄 방지) */
+    if(!CFG.seenAt){CFG.seenAt=Date.now();saveCfg();}
+    if(!CFG.seen)CFG.seen={};
+    snapSeen();
+    buildPad();
+    /* 가드는 armGuard()가 '첫 터치' 때 깐다 (여기서 깔면 Chrome이 무시함) */
+    $('pad').addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;keyIn(b.dataset.k);});
+    if(!CFG.codeHash){CFG.codeHash=await sha(DEF_CODE);saveCfg();}
+    paintDots();
+  }catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(e){}
+  /* 미리 읽어두면 잠금해제가 빨라지지만, 실패해도 여기서 멈추면 안 된다.
+     실제 렌더는 unlock() 이 다시 부르고 거기서 실패를 화면에 보여준다. */
+  try{await loadPosts();}catch(e){}
+  try{const lv=$('lkVer');if(lv)lv.textContent='v '+BUILD;}catch(e){}
+  try{
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js')
+        .then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));
+      /* 새 버전이 배포되면 자동으로 갈아끼운다 (사진 올리는 중일 땐 건드리지 않음) */
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        if(window.__swReloaded||isOn('mUp'))return;window.__swReloaded=true;location.reload();});}
+  }catch(e){}
+  /* 새 사진 확인 (2026-08-15 / 2026-08-20 백그라운드 추가).
+     화면을 보고 있을 땐 주고받는 게 있으면 20초로 바짝, 조용하면 2분까지 — pollGap() 참고.
+     다른 앱에 가 있을 땐 알림을 띄울 수 있을 때만 90초로, 나간 지 20분까지 — shouldPoll() 참고.
+     구글 Apps Script 는 하루 실행시간 한도가 있어서 무작정 돌리면 안 된다. */
+  setInterval(()=>{
+    kickSync();
+    const now=Date.now();
+    if(!shouldPoll(now,document.visibilityState==='visible'))return;
+    POLL_AT=now;
+    syncNow(false);
+  },POLL_MS);
+})();
+</script>
+</body>
+</html>
