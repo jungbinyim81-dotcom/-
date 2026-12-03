@@ -746,15 +746,32 @@ async function upNow(im){
       u=urlFor(pid,'full',f.full);
     }
     const pre=new Image();                 /* 다 받은 뒤 갈아끼워야 중간에 안 깜빡인다 */
-    pre.onload=()=>{if(im.isConnected)im.src=u;};
+    pre.onload=()=>{if(im.isConnected&&im.dataset.upped){im.src=u;if(DOWNOB)DOWNOB.observe(im);}};
     pre.src=u;
   }catch(e){}
 }
+/* 화면에서 멀리 벗어난 원본(1600px)은 썸네일로 되돌린다 (2026-12-03 아이폰 튕김 대응).
+   피드를 쭉 내리면 원본이 수십 장 펼쳐진 채 쌓여 아이폰이 앱을 강제 재시작했다.
+   다시 가까워지면 UPOB 가 원본으로 또 바꿔준다 */
+const DOWNOB=window.IntersectionObserver?new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    const im=e.target;
+    if(e.isIntersecting||!im.dataset.upped||!im.dataset.th)return;
+    DOWNOB.unobserve(im);
+    delete im.dataset.upped;
+    im.src=im.dataset.th;
+    if(UPOB)UPOB.observe(im);
+  });
+},{rootMargin:'1500px 2000px'}):null;  /* 가로 여유 — 캐러셀 옆 장은 되돌리지 않는다 */
+function unobserveAll(){try{if(UPOB)UPOB.disconnect();if(DOWNOB)DOWNOB.disconnect();}catch(e){}}
 function upLater(im){
   if(im.dataset.up!=='full')return;
   if(UPOB)UPOB.observe(im); else upNow(im);
 }
-function paintImg(im,url){im.src=url;im.classList.add('ok');upLater(im);}
+function paintImg(im,url){
+  if(im.dataset.up==='full'&&(im.dataset.kind||'thumb')==='thumb')im.dataset.th=url;
+  im.src=url;im.classList.add('ok');upLater(im);
+}
 /* 동영상 칸은 원본(영상 파일)을 그대로 물리고, 대표 장면을 poster 로 깔아준다.
    poster 가 없으면 아이폰에서 재생 전까지 까만 판으로 보인다 */
 async function paintVideo(el,url){
@@ -944,6 +961,7 @@ async function refresh(force){
   const sig=VIEW+'|'+viewSig();
   if(!force&&sig===LASTSIG)return;      /* 그대로면 손대지 않음 */
   LASTSIG=sig;
+  unobserveAll();                       /* 통째로 다시 그린다 — 옛 사진칸 감시를 풀어 메모리에 붙들지 않는다 */
   if(VIEW==='feed')renderFeed(); else if(VIEW==='grid')renderGrid(); else renderMem();
   seenSoon();
 }
@@ -1216,6 +1234,7 @@ function openUpload(){
    업로드 창 뒤에 깔린 피드·사진첩 사진(원본 1600px 포함)을 내려놓고, 창을 닫을 때 다시 그린다 */
 function releaseViews(){
   ['vFeed','vGrid','vMem'].forEach(id=>{const e=$(id);if(e)e.innerHTML='';});
+  unobserveAll();
   dropAllURL();LASTSIG='';
 }
 function closeUpload(noRender){
@@ -1274,6 +1293,8 @@ async function onPicked(){
       done++;
       $('upBar').querySelector('i').style.width=Math.round(done/fs.length*100)+'%';
       paintUp();
+      /* 한 장 끝날 때마다 잠깐 숨을 돌려 브라우저가 앞 사진 메모리를 치울 틈을 준다 (2026-12-03) */
+      await new Promise(r=>setTimeout(r,IS_IOS?120:20));
     }
     if(isFinite(oldest))$('upDate').value=ymd(oldest);
     if(big)toast('큰 영상이 있어요. 상대 폰으로 넘어가는 데 시간이 걸릴 수 있어요',3600);
@@ -1336,7 +1357,8 @@ async function openTx(i){
 }
 function closeTx(){
   $('mTx').classList.remove('on');
-  if(TXB&&TXB.close)TXB.close();
+  if(TXB)releaseSrc(TXB);
+  if(TXBASE){TXBASE.width=0;TXBASE.height=0;}
   TXB=null;TXBASE=null;TXI=-1;TXS=[];TXK=-1;
 }
 function txPaintCtl(){
@@ -1484,14 +1506,41 @@ function clearTx(){TXS=[];txBake([]);}
 
 /* 이미지 축소 — 원본 1600px q.82 / 썸네일 480px q.75
    동영상이면 원본은 그대로 두고 첫 장면만 뽑아 썸네일을 만든다 */
+/* 사진 줄이기 (2026-12-03 아이폰 튕김 대응)
+   - 예전엔 원본(24~48MP, 장당 100~200MB)을 펼친 채로 1600px·480px 두 번 그렸다 → 여러 장 고르면 아이폰이 앱을 강제 재시작.
+   - 이제 원본은 1600px 캔버스에 '한 번만' 그리고 즉시 놓아준다. 썸네일은 그 1600px 캔버스에서 만든다.
+   - 아이폰은 decode() 에서 img 경로(WebKit 이 큰 사진을 알아서 축소 디코딩)를 먼저 쓴다. */
 async function shrink(file){
   if(isVideoFile(file))return await shrinkVideo(file);
-  const bmp=await decode(file);
-  const full=await draw(bmp,1600,.82);
-  const thumb=await draw(bmp,480,.75);
-  const w=bmp.width,h=bmp.height;
-  if(bmp.close)bmp.close();
+  const src=await decode(file);
+  const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight;
+  if(!w||!h){releaseSrc(src);throw new Error('사진 크기를 읽지 못했어요');}
+  let cvF,cvT;
+  try{
+    cvF=drawCv(src,1600,w,h);
+  }finally{releaseSrc(src);}              /* 원본은 여기서 바로 놓아준다 */
+  try{
+    cvT=drawCv(cvF,480,cvF.width,cvF.height);
+  }catch(e){cvF.width=0;cvF.height=0;throw e;}
+  const full=await cvToJpeg(cvF,.82);
+  const thumb=await cvToJpeg(cvT,.75);
   return{full,thumb,w,h,url:URL.createObjectURL(thumb),src:file};
+}
+function releaseSrc(src){
+  try{if(src.close)src.close();}catch(e){}
+  try{if(src.tagName==='IMG'){src.removeAttribute('src');
+    if(src._u){URL.revokeObjectURL(src._u);src._u=null;}}}catch(e){}
+}
+function drawCv(src,maxEdge,w,h){
+  const sc=Math.min(1,maxEdge/Math.max(w,h));
+  const cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const cx=cv.getContext('2d');
+  if(!cx){cv.width=0;cv.height=0;throw new Error('사진 변환 실패(메모리 부족)');}
+  cx.fillStyle='#000';cx.fillRect(0,0,cw,ch);
+  cx.imageSmoothingQuality='high';
+  cx.drawImage(src,0,0,cw,ch);
+  return cv;
 }
 /* 동영상 — 원본은 손대지 않고 대표 장면 한 컷만 뽑는다.
    맨 앞 프레임은 까맣게 나오는 경우가 많아 0.6초(또는 길이의 10%) 지점을 쓴다.
@@ -1624,7 +1673,16 @@ function grayPoster(w,h){
   cx.moveTo(cw/2-16,ch/2-20);cx.lineTo(cw/2+22,ch/2);cx.lineTo(cw/2-16,ch/2+20);cx.closePath();cx.fill();
   return cvToJpeg(cv,.75);
 }
+/* 아이폰·아이패드(데스크톱 모드 아이패드 포함) */
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function decode(file){
+  /* 아이폰: createImageBitmap 은 원본 크기 그대로 펼쳐 메모리를 크게 잡는다.
+     img 는 WebKit 이 큰 사진을 줄여서 디코딩하므로 훨씬 가볍다 (2026-12-03) */
+  if(IS_IOS){
+    return decodeImg(file).catch(()=>window.createImageBitmap
+      ?createImageBitmap(file,{imageOrientation:'from-image'}):Promise.reject(new Error('decode')));
+  }
   if(window.createImageBitmap){
     return createImageBitmap(file,{imageOrientation:'from-image'})
       .catch(()=>createImageBitmap(file)).catch(()=>decodeImg(file));
@@ -1634,7 +1692,9 @@ function decode(file){
 function decodeImg(file){
   return new Promise((res,rej)=>{
     const u=URL.createObjectURL(file),im=new Image();
-    im.onload=()=>{URL.revokeObjectURL(u);res(im);};
+    /* 주소는 다 그린 뒤 releaseSrc 에서 놓는다 — 아이폰은 그릴 때 다시 디코딩할 수 있다 */
+    im._u=u;
+    im.onload=()=>res(im);
     im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'));};
     im.src=u;
   });
