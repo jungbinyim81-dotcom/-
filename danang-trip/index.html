@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c6e">
+<title>다낭·호이안 3박5일 일정</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#1f2933;--sub:#6b7686;--line:#e6eaf0;--bg:#f5f7f9;--sea:#0f5c6e;
+  --d1:#e8590c;--d2:#1971c2;--d3:#2f9e44;--d4:#ae3ec9;--d0:#868e96}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--sea);color:#fff;padding:14px 16px 12px}
+header h1{font-size:19px;letter-spacing:-.3px}
+header .s{font-size:12.5px;color:#bfe0e6;margin-top:3px}
+.facts{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.fact{flex:0 0 auto;background:var(--bg);border-radius:8px;padding:6px 10px;font-size:12px}
+.fact b{display:block;font-size:13px;color:var(--sea)}
+.stick{position:sticky;top:0;z-index:5;background:#fff}
+#map{height:38vh;height:38svh;min-height:220px;border-bottom:1px solid var(--line);background:#e9eef2}
+.tabs{display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer}
+.tab.on{color:#fff;border-color:transparent}
+main{max-width:760px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.day{background:#fff;border-radius:12px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.dh{padding:10px 14px;color:#fff;display:flex;justify-content:space-between;align-items:baseline}
+.dh h2{font-size:15.5px}
+.dh span{font-size:12px;opacity:.9}
+.it{display:flex;gap:10px;padding:9px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.it.go{cursor:pointer}
+.it.go:active{background:#f1f5f8}
+.t{flex:0 0 74px;font-size:12.5px;font-weight:700;color:var(--sub);padding-top:1px}
+.n{flex:0 0 22px;height:22px;border-radius:50%;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.n.x{background:transparent}
+.b{flex:1;font-size:14px}
+.b .m{font-size:12px;color:var(--sub)}
+.b .w{display:inline-block;font-size:11.5px;font-weight:700;color:#c2410c;background:#fff4e6;border-radius:4px;padding:0 5px;margin-left:4px}
+.b.del{text-decoration:line-through;color:#adb5bd}
+.sep{padding:6px 14px;font-size:12px;color:var(--sub);background:#fafbfc;border-top:1px solid var(--line);text-align:center}
+.pin{width:24px;height:24px;border-radius:50%;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.note{font-size:11.5px;color:var(--sub);padding:4px 2px}
+.leaflet-popup-content{font-size:13px;margin:10px 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>다낭 · 호이안 여행</h1>
+  <div class="s">2026.12.11(금) 밤 출발 ~ 12.16(수) 새벽 귀국 · 3박5일</div>
+</header>
+<div class="facts">
+  <div class="fact">가는 편<b>이스타 ZE593</b>12/11 20:55 인천 T1</div>
+  <div class="fact">오는 편<b>12/16 01:20</b>다낭공항 출발</div>
+  <div class="fact">숙소 1·2박<b>모나크 호텔</b>2연결룸·트윈(싱글2)</div>
+  <div class="fact">숙소 3박<b>와파이포 리조트</b>호이안 · 각자 예약</div>
+  <div class="fact">공용금액<b>$200</b>예상지출 합계 아래</div>
+</div>
+<div class="stick"><div id="map"></div>
+<div class="tabs" id="tabs"></div></div>
+<main id="list"></main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// 장소 좌표 (식당·스파 일부는 대략 위치 — 현지에서 그랩/구글지도로 상호 검색)
+const P={
+  airport:{n:'다낭 국제공항',ll:[16.0544,108.2022]},
+  hotel:{n:'모나크 호텔 (미케비치 앞)',ll:[16.0611,108.2468]},
+  han:{n:'한시장',ll:[16.0683,108.2241]},
+  cotien:{n:'반미 코티엔 (Bánh mì Cô Tiên)',ll:[16.0701,108.2226],a:1},
+  cong:{n:'콩스파 (한시장 근처)',ll:[16.0674,108.2232],a:1},
+  moc:{n:'목식당 (Hải Sản Mộc Quán)',ll:[16.0655,108.2448],a:1},
+  linhung:{n:'영흥사 (Linh Ứng 선짜반도)',ll:[16.1003,108.2779]},
+  mykhe:{n:'미케비치',ll:[16.0648,108.2478]},
+  gomart:{n:'GO! 마트 다낭 (구 빅C)',ll:[16.0670,108.2120],a:1},
+  sontra:{n:'선짜 야시장',ll:[16.0617,108.2307],a:1},
+  phuhong:{n:'푸홍 (Quán Phú Hồng) · 넴루이 숯불고기',ll:[16.0696386,108.2229549]},
+  wafaifo:{n:'와파이포 리조트 호이안',ll:[15.8846,108.3335],a:1},
+  hoianmk:{n:'호이안 야시장 (안호이)',ll:[15.8766,108.3264]},
+  hoianold:{n:'호이안 올드타운',ll:[15.8771,108.3290]},
+};
+// 일정: [시간, 내용, 장소키, 메모, 예상비용]
+const D=[
+ {d:'12/11 (금)',k:'출발',c:'--d0',items:[
+  ['20:55','인천공항 1터미널 출발','', '이스타항공 ZE593 · 공용금액 $200 챙기기',''],
+  ['00:00경','다낭공항 도착 · 택시로 숙소','airport','',''],
+ ]},
+ {d:'12/12 (토)',k:'다낭 시내',c:'--d1',items:[
+  ['01:30~02:00','숙소 도착 · 모나크 호텔','hotel','2연결룸, 트윈룸(싱글2개) · 트립닷컴 예약',''],
+  ['07:00','기상 및 아침 조식','hotel','',''],
+  ['10:00','한시장 쇼핑 · 환전','han','',''],
+  ['12:00~13:00','반미 코티엔','cotien','에그반미·소고기치즈반미 인기, 대기 길 수 있음','40만동'],
+  ['14:00','마사지 (콩스파)','cong','45만동(팁포함) × 1가족당','135만동'],
+  ['15:30~16:00','카페 · 커피 타임','','',''],
+  ['16:00~17:30','멀티샵 쇼핑','','',''],
+  ['18:00','모나크 호텔 도착 · 짐 풀기','hotel','',''],
+  ['19:00','목식당 저녁식사','moc','호텔에서 도보 10분 · 해산물, 실내석 예약 권장','200만동'],
+  ['20:30','숙소 (남은 음식 포장)','hotel','돌아가는 길 마트에서 맥주',''],
+  ['22:00','숙면','',''],
+ ]},
+ {d:'12/13 (일)',k:'바다·마트',c:'--d2',items:[
+  ['07:00','조식','hotel','',''],
+  ['09:00','영흥사','linhung','택시 15분 · 입장료 무료',''],
+  ['10:00','숙소 도착 · 물놀이 준비','hotel','',''],
+  ['10:30','미케비치','mykhe','',''],
+  ['11:30','숙소 · 샤워','hotel','',''],
+  ['12:00','점심 (포틴 · 갈비쌀국수)','','위치 미확정','100만동'],
+  ['13:00','고마트 쇼핑 (2시간)','gomart','택시 13분',''],
+  ['16:00','마사지 (코이스파)','','위치 미확정 · 1가족당','150만동'],
+  ['17:00','저녁 (파라운지)','','위치 미확정','100만동'],
+  ['18:30','숙소 복귀','hotel','',''],
+  ['밤','미케비치 바 불쇼 + 맥주','mykhe','또는 ↓ 둘 중 택1',''],
+  ['밤','선짜 야시장','sontra','또는 ↑',''],
+ ]},
+ {d:'12/14 (월)',k:'호이안',c:'--d3',items:[
+  ['07:00','조식','hotel','',''],
+  ['10:00','체크아웃 · 투란마사지 픽업','hotel','',''],
+  ['~','<s>한시장 및 멀티샵 쇼핑</s>','','취소',''],
+  ['11:00','마사지 (투란)','','위치 미확정','175만동'],
+  ['13:30~14:30','점심 (푸홍) 넴루이 · 숯불고기','phuhong','미쉐린 빕구르망 · 에어컨 없는 노포','50만동'],
+  ['sep','호이안 이동','','',''],
+  ['15:30','와파이포 리조트 도착','wafaifo','각자 예약 (트립닷컴)',''],
+  ['16:00','리조트 수영장','wafaifo','',''],
+  ['18:00','저녁 · 야시장 근처 (안토이 / QQ / 꾸아방)','hoianmk','QQ·꾸아방은 카톡 사전예약','100만동'],
+  ['19:00','야시장 구경 및 쇼핑','hoianmk','',''],
+  ['21:00','숙소 복귀','wafaifo','',''],
+ ]},
+ {d:'12/15 (화)',k:'관광·귀국',c:'--d4',items:[
+  ['07:00','조식 및 짐 정리','wafaifo','',''],
+  ['10:00','관광 시작','hoianold','코스 미정',''],
+  ['17:00','숙소 복귀','wafaifo','',''],
+  ['18:00','저녁 (호로관)','','위치 미확정','70만동'],
+  ['19:30','체크아웃','wafaifo','',''],
+  ['20:00','마사지','','',''],
+  ['22:00','공항 출발','','',''],
+  ['23:00','공항 도착','airport','',''],
+  ['01:20','비행기 탑승 (12/16)','airport','',''],
+ ]},
+];
+
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// 지도 라이브러리 로드 실패(기내·로밍) 시에도 일정 목록은 보이도록 가짜 지도 객체 사용
+const OK=typeof L!=='undefined';
+if(!OK){document.getElementById('map').innerHTML='<div style="padding:20px;font-size:13px;color:#6b7686">지도를 불러오지 못했습니다. 인터넷 연결 후 새로고침하세요.</div>';
+  const st={addTo(){return st},bindPopup(){return st},openPopup(){},setView(){},removeLayer(){},hasLayer(){return true},fitBounds(){}};
+  window.L={map:()=>st,tileLayer:()=>st,layerGroup:()=>st,polyline:()=>st,divIcon:()=>({}),marker:()=>st};}
+const map=L.map('map',{zoomControl:true}).setView([16.0,108.26],11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+
+// 장소별 핀 번호(첫 등장 순서), 장소별 방문 목록
+const layers=[], pinNo={}, visits={};
+let no=0;
+D.forEach((day,di)=>{
+  const g=L.layerGroup(), path=[];
+  day.items.forEach(it=>{
+    const key=it[2]; if(!key) return;
+    if(!(key in pinNo)) pinNo[key]=++no;
+    (visits[key]=visits[key]||[]).push(`${day.d} ${it[0]} ${it[1].replace(/<[^>]+>/g,'')}`);
+    const ll=P[key].ll;
+    if(!path.length||path[path.length-1]!==ll) path.push(ll);
+  });
+  L.polyline(path,{color:css(day.c),weight:3,opacity:.7,dashArray:'6 6'}).addTo(g);
+  day.g=g; day.path=path;
+});
+const markers={};
+Object.keys(pinNo).forEach(key=>{
+  const first=D.find(d=>d.items.some(i=>i[2]===key));
+  const ic=L.divIcon({className:'',html:`<div class="pin" style="background:${css(first.c)}">${pinNo[key]}</div>`,iconSize:[24,24],iconAnchor:[12,12]});
+  const p=P[key];
+  markers[key]=L.marker(p.ll,{icon:ic}).bindPopup(`<b>${pinNo[key]}. ${p.n}</b>${p.a?' <span style="color:#999;font-size:11px">(대략 위치)</span>':''}<br><span style="font-size:12px">${visits[key].join('<br>')}</span><br><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${p.ll[0]},${p.ll[1]}">구글지도 열기</a>`,{maxHeight:150,autoPanPadding:[10,10]});
+});
+
+// 목록 렌더링
+const list=document.getElementById('list');
+D.forEach((day,di)=>{
+  const col=css(day.c);
+  let won=0;
+  let h=`<section class="day" id="day${di}"><div class="dh" style="background:${col}"><h2>${day.d} · ${day.k}</h2><span id="sum${di}"></span></div>`;
+  day.items.forEach(it=>{
+    const [t,txt,key,memo,cost]=it;
+    if(t==='sep'){h+=`<div class="sep">— ${txt} —</div>`;return;}
+    if(cost) won+=parseInt(cost);
+    const num=key?`<div class="n" style="background:${col}">${pinNo[key]}</div>`:'<div class="n x"></div>';
+    const del=txt.startsWith('<s>');
+    h+=`<div class="it${key?' go':''}" ${key?`data-k="${key}" data-d="${di}"`:''}><div class="t">${t}</div>${num}<div class="b${del?' del':''}">${txt.replace(/<\/?s>/g,'')}${cost?`<span class="w">${cost}</span>`:''}${memo?`<div class="m">${memo}</div>`:''}</div></div>`;
+  });
+  h+='</section>';
+  list.insertAdjacentHTML('beforeend',h);
+  if(won) document.getElementById('sum'+di).textContent=`예상 ${won}만동`;
+  day.won=won;
+});
+const tot=D.reduce((s,d)=>s+d.won,0);
+list.insertAdjacentHTML('beforeend',`<div class="note">예상지출 합계 ${tot}만동 (계획서 기재분만) · 핀 위치 중 "대략 위치"는 현지에서 상호명으로 다시 확인</div>`);
+
+// 탭: 전체 / 일자별
+const tabs=document.getElementById('tabs');
+const names=['전체',...D.map(d=>d.d.split(' ')[0])];
+names.forEach((nm,i)=>{
+  const b=document.createElement('button'); b.className='tab'; b.textContent=nm; b.onclick=()=>show(i-1); tabs.appendChild(b);
+});
+let cur=-2;
+function show(di){
+  cur=di;
+  [...tabs.children].forEach((b,i)=>{const on=i-1===di;b.classList.toggle('on',on);b.style.background=on?(di<0?'#0f5c6e':css(D[di].c)):'';});
+  D.forEach(d=>map.removeLayer(d.g));
+  Object.values(markers).forEach(m=>map.removeLayer(m));
+  const keys=new Set();
+  (di<0?D:[D[di]]).forEach(d=>{d.g.addTo(map);d.items.forEach(i=>i[2]&&keys.add(i[2]));});
+  // 일자 선택 시 핀 색을 그날 색으로, 전체 보기는 첫 방문일 색
+  keys.forEach(k=>{const day=di<0?D.find(d=>d.items.some(i=>i[2]===k)):D[di];
+    if(OK) markers[k].setIcon(L.divIcon({className:'',html:`<div class="pin" style="background:${css(day.c)}">${pinNo[k]}</div>`,iconSize:[24,24],iconAnchor:[12,12]}));
+    markers[k].addTo(map);});
+  const pts=[...keys].map(k=>P[k].ll);
+  if(pts.length) map.fitBounds(pts,{padding:[30,30],maxZoom:15});
+  document.querySelectorAll('.day').forEach((s,i)=>s.style.display=(di<0||i===di)?'':'none');
+}
+list.addEventListener('click',e=>{
+  const it=e.target.closest('.it.go'); if(!it) return;
+  const k=it.dataset.k; if(!map.hasLayer(markers[k])) markers[k].addTo(map);
+  map.setView(P[k].ll,16); markers[k].openPopup();
+});
+// 여행 기간 중에는 오늘 날짜 탭 자동 선택
+(function(){const n=new Date(),m=n.getMonth()+1,d=n.getDate();
+  const idx=(m===12&&d>=11&&d<=15)?d-11:-1; show(idx);})();
+</script>
+</body>
+</html>
