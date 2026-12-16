@@ -177,7 +177,7 @@ textarea{resize:vertical;min-height:60px}
    ========================================================= */
 const $=id=>document.getElementById(id);
 const LS='fit30.v1';
-const VER='2026-12-16';
+const VER='2026-12-17';
 
 const DEF_PLAN=[
   {id:'warm',kind:'timer',name:'워밍업',sec:300,on:true},
@@ -810,6 +810,7 @@ function initSync(){
     onStatus:function(){paintSyncLine();}
   });
   FitSyncCtl.attachOnline(window);
+  FitSyncCtl.attachLifecycle(window, document);
 }
 
 /* ---------- 백업 ---------- */
