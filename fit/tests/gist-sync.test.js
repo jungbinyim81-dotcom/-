@@ -77,7 +77,7 @@ function controller(overrides) {
     getState: overrides.getState || (() => ({ v: 1, sessions: [], run: { i: 1 } })),
     now: overrides.now || (() => '2026-12-16T01:02:03.000Z'),
     isOnline: () => online,
-    debounceMs: overrides.debounceMs != null ? overrides.debounceMs : 3000,
+    debounceMs: overrides.debounceMs != null ? overrides.debounceMs : FitSync.DEBOUNCE_MS,
     setTimer: clock.setTimer,
     clearTimer: clock.clearTimer,
     onStatus: overrides.onStatus
@@ -283,7 +283,8 @@ test('debounces saves into a single patch of the latest state', async () => {
   ctl.schedule();
   assert.equal(calls.length, 0);
   assert.equal(clock.pending(), 1);
-  await clock.advance(2999);
+  assert.equal(FitSync.DEBOUNCE_MS, 1500);
+  await clock.advance(FitSync.DEBOUNCE_MS - 1);
   assert.equal(calls.length, 0);
   await clock.advance(1);
   assert.equal(calls.length, 1);
@@ -321,7 +322,7 @@ test('a save during an in-flight sync is sent after it finishes', async () => {
   await startedP;
   state = { v: 1, n: 2, run: { i: 9 } };
   ctl.schedule();
-  const pending = clock.advance(3000);
+  const pending = clock.advance(FitSync.DEBOUNCE_MS);
   release();
   await first;
   await pending;
@@ -345,7 +346,7 @@ test('offline save stays pending and retries on online and on next open', async 
   ctl.setToken(TOKEN);
   storage.setItem(KEYS.gistId, 'cached-id');
   ctl.schedule();
-  await clock.advance(3000);
+  await clock.advance(FitSync.DEBOUNCE_MS);
   assert.equal(calls.length, 0);
   assert.equal(storage.getItem(KEYS.pending), '1');
   assert.equal(ctl.statusLine(), MSG_OFFLINE);
@@ -470,4 +471,264 @@ test('changing or clearing the token drops the cached gist id', () => {
   assert.equal(storage.getItem(KEYS.gistId), null);
   assert.equal(storage.getItem(KEYS.pending), null);
   assert.equal(storage.getItem('fit30.v1'), null);
+});
+
+function pageHooks(visibility) {
+  const doc = new EventTarget();
+  const win = new EventTarget();
+  doc.visibilityState = visibility || 'visible';
+  return { doc, win };
+}
+
+test('hiding the page flushes a pending sync and skips when nothing is pending', async () => {
+  const clock = fakeClock();
+  const storage = memStore();
+  const { ctl, calls } = controller({
+    clock,
+    storage,
+    fetch: async () => jsonResponse(200, { id: 'cached-id' })
+  });
+  ctl.setToken(TOKEN);
+  storage.setItem(KEYS.gistId, 'cached-id');
+  ctl.schedule();
+  assert.equal(storage.getItem(KEYS.pending), '1');
+  assert.equal(clock.pending(), 1);
+  assert.equal(calls.length, 0);
+
+  const { doc, win } = pageHooks('hidden');
+  ctl.attachLifecycle(win, doc);
+  doc.dispatchEvent(new Event('visibilitychange'));
+  win.dispatchEvent(new Event('pagehide'));
+  doc.dispatchEvent(new Event('freeze'));
+  await ctl.idle();
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].opt.method, 'PATCH');
+  assert.equal(calls[0].opt.keepalive, true);
+  assert.equal(clock.pending(), 0);
+  assert.equal(storage.getItem(KEYS.pending), null);
+  const content = fileContent(calls[0]);
+  assert.equal(content.app, 'fit30');
+  assert.equal(content.state.run, null);
+  assert.equal(JSON.stringify(content).includes(TOKEN), false);
+
+  calls.length = 0;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  win.dispatchEvent(new Event('pagehide'));
+  doc.dispatchEvent(new Event('freeze'));
+  await clock.advance(FitSync.DEBOUNCE_MS);
+  await ctl.idle();
+  assert.equal(calls.length, 0);
+  assert.equal(clock.pending(), 0);
+});
+
+test('pagehide alone flushes a pending sync inside the debounce window', async () => {
+  const clock = fakeClock();
+  const storage = memStore();
+  const { ctl, calls } = controller({
+    clock,
+    storage,
+    fetch: async () => jsonResponse(200, { id: 'cached-id' })
+  });
+  ctl.setToken(TOKEN);
+  storage.setItem(KEYS.gistId, 'cached-id');
+  ctl.schedule();
+  const { win } = pageHooks('visible');
+  ctl.attachLifecycle(win, new EventTarget());
+  win.dispatchEvent(new Event('pagehide'));
+  await ctl.idle();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].opt.method, 'PATCH');
+  assert.equal(calls[0].opt.keepalive, true);
+  assert.equal(clock.pending(), 0);
+  assert.equal(storage.getItem(KEYS.pending), null);
+});
+
+test('hide flush skips when there is no token or nothing is pending', async () => {
+  const storage = memStore();
+  const { ctl, calls } = controller({
+    storage,
+    fetch: async () => { throw new Error('should not be called'); }
+  });
+  const hidden = pageHooks('hidden');
+  ctl.attachLifecycle(hidden.win, hidden.doc);
+  storage.setItem(KEYS.pending, '1');
+  hidden.doc.dispatchEvent(new Event('visibilitychange'));
+  hidden.win.dispatchEvent(new Event('pagehide'));
+  hidden.doc.dispatchEvent(new Event('freeze'));
+  await ctl.idle();
+  assert.equal(calls.length, 0);
+
+  ctl.setToken(TOKEN);
+  storage.removeItem(KEYS.pending);
+  hidden.doc.dispatchEvent(new Event('visibilitychange'));
+  hidden.win.dispatchEvent(new Event('pagehide'));
+  await ctl.idle();
+  assert.equal(calls.length, 0);
+  assert.equal(storage.getItem(KEYS.pending), null);
+});
+
+test('becoming visible, pageshow, and focus retry a pending sync', async () => {
+  const storage = memStore();
+  const { ctl, calls } = controller({
+    storage,
+    fetch: async () => jsonResponse(200, { id: 'cached-id' })
+  });
+  ctl.setToken(TOKEN);
+  storage.setItem(KEYS.gistId, 'cached-id');
+  storage.setItem(KEYS.pending, '1');
+  const { doc, win } = pageHooks('visible');
+  ctl.attachLifecycle(win, doc);
+
+  doc.dispatchEvent(new Event('visibilitychange'));
+  win.dispatchEvent(new Event('pageshow'));
+  win.dispatchEvent(new Event('focus'));
+  await ctl.idle();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].opt.method, 'PATCH');
+  assert.equal(calls[0].opt.keepalive, true);
+  assert.equal(storage.getItem(KEYS.pending), null);
+
+  calls.length = 0;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  win.dispatchEvent(new Event('pageshow'));
+  win.dispatchEvent(new Event('focus'));
+  await ctl.idle();
+  assert.equal(calls.length, 0);
+
+  storage.setItem(KEYS.pending, '1');
+  win.dispatchEvent(new Event('pageshow'));
+  await ctl.idle();
+  assert.equal(calls.length, 1);
+  assert.equal(storage.getItem(KEYS.pending), null);
+
+  calls.length = 0;
+  storage.setItem(KEYS.pending, '1');
+  win.dispatchEvent(new Event('focus'));
+  await ctl.idle();
+  assert.equal(calls.length, 1);
+  assert.equal(storage.getItem(KEYS.pending), null);
+});
+
+test('patch keepalive is passed to fetch under 64KB and omitted above it', async () => {
+  const storage = memStore();
+  const { ctl, calls } = controller({
+    storage,
+    fetch: async () => jsonResponse(200, { id: 'cached-id' })
+  });
+  ctl.setToken(TOKEN);
+  storage.setItem(KEYS.gistId, 'cached-id');
+  await ctl.syncNow();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].opt.method, 'PATCH');
+  assert.equal(calls[0].opt.keepalive, true);
+  assert.ok(Buffer.byteLength(calls[0].opt.body) <= 64 * 1024);
+
+  const big = '가'.repeat(30000);
+  assert.ok(big.length < 64 * 1024);
+  assert.ok(Buffer.byteLength(big) > 64 * 1024);
+  const oversized = controller({
+    getState: () => ({ v: 1, sessions: [], note: big, run: { i: 1 } }),
+    fetch: async () => jsonResponse(200, { id: 'cached-id' })
+  });
+  oversized.ctl.setToken(TOKEN);
+  oversized.storage.setItem(KEYS.gistId, 'cached-id');
+  const result = await oversized.ctl.syncNow();
+  assert.equal(result.ok, true);
+  assert.equal(oversized.calls.length, 1);
+  assert.equal(oversized.calls[0].opt.method, 'PATCH');
+  assert.equal(oversized.calls[0].opt.keepalive, undefined);
+  assert.ok(Buffer.byteLength(oversized.calls[0].opt.body) > 64 * 1024);
+  const content = fileContent(oversized.calls[0]);
+  assert.equal(content.app, 'fit30');
+  assert.equal(content.v, 1);
+  assert.equal(content.state.run, null);
+  assert.equal(content.state.note, big);
+});
+
+test('a save queued during an in-flight sync still flushes when the page hides', async () => {
+  const clock = fakeClock();
+  const storage = memStore();
+  let release;
+  let started;
+  const gate = new Promise(r => { release = r; });
+  const startedP = new Promise(r => { started = r; });
+  let state = { v: 1, n: 1, run: { i: 1 } };
+  const bodies = [];
+  const { ctl } = controller({
+    clock,
+    storage,
+    getState: () => state,
+    fetch: async (url, opt) => {
+      if (opt && opt.method === 'PATCH') {
+        bodies.push(fileContent({ opt }));
+        if (bodies.length === 1) { started(); await gate; }
+      }
+      return jsonResponse(200, { id: 'cached-id' });
+    }
+  });
+  ctl.setToken(TOKEN);
+  storage.setItem(KEYS.gistId, 'cached-id');
+  const { doc } = pageHooks('visible');
+  ctl.attachLifecycle(new EventTarget(), doc);
+  const first = ctl.syncNow();
+  await startedP;
+  state = { v: 1, n: 2, run: { i: 9 } };
+  ctl.schedule();
+  doc.visibilityState = 'hidden';
+  doc.dispatchEvent(new Event('visibilitychange'));
+  release();
+  await first;
+  await ctl.idle();
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[0].state.n, 1);
+  assert.equal(bodies[1].state.n, 2);
+  assert.equal(bodies[0].state.run, null);
+  assert.equal(bodies[1].state.run, null);
+  assert.equal(storage.getItem(KEYS.pending), null);
+});
+
+test('a visible event during a failing sync retries once that attempt settles', async () => {
+  const storage = memStore();
+  let release;
+  let started;
+  const gate = new Promise(r => { release = r; });
+  const startedP = new Promise(r => { started = r; });
+  let failNext = true;
+  const { ctl, calls } = controller({
+    storage,
+    fetch: async () => {
+      if (failNext) {
+        failNext = false;
+        started();
+        await gate;
+        return jsonResponse(500, {});
+      }
+      return jsonResponse(200, { id: 'cached-id' });
+    }
+  });
+  ctl.setToken(TOKEN);
+  storage.setItem(KEYS.gistId, 'cached-id');
+  storage.setItem(KEYS.pending, '1');
+  const { win } = pageHooks('visible');
+  ctl.attachLifecycle(win, new EventTarget());
+  const first = ctl.retryIfPending();
+  await startedP;
+  win.dispatchEvent(new Event('focus'));
+  release();
+  await first;
+  await ctl.idle();
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].opt.keepalive, true);
+  assert.equal(calls[1].opt.keepalive, true);
+  assert.equal(storage.getItem(KEYS.pending), null);
+});
+
+test('lifecycle hook and flush build are wired into the page', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
+  assert.match(html, /FitSyncCtl\.attachLifecycle\(window, document\)/);
+  assert.match(html, /const VER='2026-12-17'/);
+  assert.match(sw, /const CACHE = "fit30-20261217-flush"/);
+  assert.equal(html.includes('fit30.syncToken'), true);
 });

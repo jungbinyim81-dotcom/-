@@ -9,7 +9,8 @@
   var GIST_DESC = 'fit30-sync';
   var GIST_FILE = 'fit30.json';
   var API = 'https://api.github.com/gists';
-  var DEBOUNCE_MS = 3000;
+  var DEBOUNCE_MS = 1500;
+  var KEEPALIVE_MAX = 64 * 1024;
   var KEYS = {
     token: 'fit30.syncToken',
     gistId: 'fit30.syncGistId',
@@ -39,6 +40,22 @@
       if (!isNaN(d.getTime())) label = d.toLocaleString('ko-KR');
     } catch (e) {}
     return '마지막 동기화: ' + label;
+  }
+
+  function utf8Size(s) {
+    s = String(s == null ? '' : s);
+    try {
+      if (typeof TextEncoder === 'function') return new TextEncoder().encode(s).length;
+    } catch (e) {}
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) n += 1;
+      else if (c < 0x800) n += 2;
+      else if (c >= 0xD800 && c <= 0xDBFF) { n += 4; i++; }
+      else n += 3;
+    }
+    return n;
   }
 
   function ghHeaders(token) {
@@ -89,6 +106,7 @@
     var timer = null;
     var inflight = null;
     var again = false;
+    var retryAfter = false;
     var tail = Promise.resolve();
 
     function storageGet(k) {
@@ -201,12 +219,20 @@
       return String(g.id);
     }
 
-    async function patchGist(token, id, content) {
-      return request(API + '/' + encodeURIComponent(id), {
+    function patchOptions(token, content) {
+      var body = JSON.stringify({ files: fileMap(content) });
+      var opt = {
         method: 'PATCH',
         headers: ghHeaders(token),
-        body: JSON.stringify({ files: fileMap(content) })
-      });
+        body: body
+      };
+      // keepalive lets the PATCH finish after iOS suspends the page (~64KB cap).
+      if (utf8Size(body) <= KEEPALIVE_MAX) opt.keepalive = true;
+      return opt;
+    }
+
+    async function patchGist(token, id, content) {
+      return request(API + '/' + encodeURIComponent(id), patchOptions(token, content));
     }
 
     async function putContent(token, content) {
@@ -277,6 +303,10 @@
           again = false;
           return syncNow();
         }
+        if (retryAfter) {
+          retryAfter = false;
+          return retryIfPending();
+        }
       });
       return track(inflight);
     }
@@ -297,9 +327,44 @@
       return syncNow();
     }
 
+    function flushNow() {
+      if (!getToken() || storageGet(KEYS.pending) !== '1') {
+        if (timer) { clearTimer(timer); timer = null; }
+        return track(Promise.resolve({ skipped: true }));
+      }
+      // A second hide/pagehide/freeze while this sync is already running
+      // must not queue a duplicate. A save that arrived mid-flight still
+      // has a debounce timer; syncNow turns that into one follow-up.
+      if (inflight && !timer) return inflight;
+      return syncNow();
+    }
+
+    function onVisible() {
+      if (inflight) {
+        retryAfter = true;
+        return inflight;
+      }
+      return retryIfPending();
+    }
+
     function attachOnline(target) {
       if (!target || typeof target.addEventListener !== 'function') return;
       target.addEventListener('online', function () { retryIfPending(); });
+    }
+
+    function attachLifecycle(win, doc) {
+      if (doc && typeof doc.addEventListener === 'function') {
+        doc.addEventListener('visibilitychange', function () {
+          if (doc.visibilityState === 'hidden') flushNow();
+          else if (doc.visibilityState === 'visible') onVisible();
+        });
+        doc.addEventListener('freeze', function () { flushNow(); });
+      }
+      if (win && typeof win.addEventListener === 'function') {
+        win.addEventListener('pagehide', function () { flushNow(); });
+        win.addEventListener('pageshow', function () { onVisible(); });
+        win.addEventListener('focus', function () { onVisible(); });
+      }
     }
 
     return {
@@ -307,6 +372,7 @@
       syncNow: syncNow,
       retryIfPending: retryIfPending,
       attachOnline: attachOnline,
+      attachLifecycle: attachLifecycle,
       setToken: setToken,
       clearToken: clearToken,
       getToken: getToken,
