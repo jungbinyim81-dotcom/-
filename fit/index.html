@@ -24,6 +24,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);
 body{padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 86px);max-width:560px;margin:0 auto;overflow-x:hidden}
 h1{font-size:23px;margin:6px 0 2px;letter-spacing:-.3px}
 .sub{color:var(--sub);font-size:13.5px}
+.syncerr{color:var(--bad)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .ct{font-weight:700;font-size:15px;margin-bottom:10px}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;
@@ -84,7 +85,7 @@ button.chip.sel{color:var(--bg)}
 .seg button.on.easy{background:var(--okbg);color:var(--ok);border-color:transparent;font-weight:700}
 .seg button.on.hard{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:700}
 .seg button.on.pain{background:var(--badbg);color:var(--bad);border-color:transparent;font-weight:700}
-textarea,input[type=number],input[type=date],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
+textarea,input[type=number],input[type=date],input[type=password],input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   border:1px solid var(--line);border-radius:11px;padding:10px 12px}
 textarea{resize:vertical;min-height:60px}
 /* 변화 */
@@ -167,15 +168,16 @@ textarea{resize:vertical;min-height:60px}
 <div class="toast" id="toast"></div>
 <input type="file" id="phFile" accept="image/*" hidden>
 <input type="file" id="impF" accept="application/json,.json" hidden>
-
+<script src="gist-sync.js"></script>
 <script>
 /* =========================================================
    30분 운동 — 기록 · 시간 체크 · 자동 개수 조정 · 눈바디
    데이터: 기록·루틴 = localStorage / 눈바디 사진 = IndexedDB (폰 안에만)
+   동기화 토큰은 fit30.syncToken (기록·백업에 넣지 않음)
    ========================================================= */
 const $=id=>document.getElementById(id);
 const LS='fit30.v1';
-const VER='2026-11-15b';
+const VER='2026-12-16';
 
 const DEF_PLAN=[
   {id:'warm',kind:'timer',name:'워밍업',sec:300,on:true},
@@ -211,7 +213,9 @@ function load(){
   return Object.assign(blank(),s);
 }
 let ST=load();
-function save(){try{localStorage.setItem(LS,JSON.stringify(ST));}catch(e){toast('저장 공간이 부족해요');}}
+let FitSyncCtl=null;
+function save(){try{localStorage.setItem(LS,JSON.stringify(ST));}catch(e){toast('저장 공간이 부족해요');}scheduleSync();}
+function scheduleSync(){try{FitSyncCtl&&FitSyncCtl.schedule();}catch(e){}}
 
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||2200);}
 
@@ -712,8 +716,20 @@ function renderPlan(){
       <div class="sub">기록과 사진은 이 폰에만 저장돼요. 폰을 바꾸거나 앱을 지우기 전에 백업 파일을 내보내 두세요.</div>
       <div class="row wrap" style="margin-top:10px"><button class="btn sm ghost" onclick="exportAll()">백업 내보내기</button>
       <button class="btn sm ghost" onclick="$('impF').value='';$('impF').click()">백업 가져오기</button></div></div>
+    <div class="card"><div class="ct">설정</div>
+      <label for="syncTok" class="sub" style="display:block;margin-bottom:4px">자동 동기화 토큰</label>
+      <input id="syncTok" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gist 권한이 있는 토큰">
+      <div class="sub" style="margin-top:8px">운동 기록만 GitHub 비밀 Gist로 올라가요. 사진과 토큰은 올라가지 않아요.</div>
+      <div class="row wrap" style="margin-top:10px">
+        <button type="button" class="btn sm ghost" onclick="saveSyncToken()">저장</button>
+        <button type="button" class="btn sm ghost" onclick="clearSyncToken()">지우기</button>
+        <button type="button" class="btn sm" onclick="syncNowClick()">지금 동기화</button>
+      </div>
+      <div class="sub" id="syncLine" style="margin-top:8px"></div>
+    </div>
     <button class="link" onclick="resetPlan()">루틴을 처음 상태로</button>
     <div class="sub" style="text-align:center;margin-top:6px">v ${VER}</div>`;
+  fillSyncUI();
 }
 function logManual(it,from,to){
   const t=ymd();let l=ST.planLog.find(x=>x.date===t&&!x.auto);
@@ -750,6 +766,51 @@ function addBlock(){
   save();renderPlan();toast('스트레칭 앞에 넣었어요');
 }
 function resetPlan(){if(!confirm('루틴(종목·개수)을 처음 상태로 되돌릴까요?\n기록과 사진은 그대로예요.'))return;ST.plan=clone(DEF_PLAN);save();renderPlan();}
+
+/* ---------- 동기화 (토큰은 fit30.v1 밖에만) ---------- */
+function paintSyncLine(){
+  const el=$('syncLine'); if(!el||!FitSyncCtl)return;
+  const rec=FitSyncCtl.readStatus();
+  el.textContent=FitSyncCtl.statusLine(rec);
+  el.classList.toggle('syncerr',!!(rec&&rec.ok===false));
+}
+function fillSyncUI(){
+  const inp=$('syncTok');
+  if(inp&&FitSyncCtl&&document.activeElement!==inp)inp.value=FitSyncCtl.getToken();
+  paintSyncLine();
+}
+function saveSyncToken(){
+  if(!FitSyncCtl)return;
+  const v=($('syncTok')&&$('syncTok').value||'').trim();
+  if(!v){toast('토큰을 입력해 주세요');return;}
+  FitSyncCtl.setToken(v);toast('토큰을 저장했어요');
+}
+function clearSyncToken(){
+  if(!FitSyncCtl)return;
+  FitSyncCtl.clearToken();
+  const inp=$('syncTok'); if(inp)inp.value='';
+  paintSyncLine();toast('동기화 토큰을 지웠어요');
+}
+async function syncNowClick(){
+  if(!FitSyncCtl)return;
+  const v=($('syncTok')&&$('syncTok').value||'').trim();
+  if(v)FitSyncCtl.setToken(v);
+  if(!FitSyncCtl.getToken()){toast('토큰을 먼저 입력해 주세요');return;}
+  const r=await FitSyncCtl.syncNow();
+  paintSyncLine();
+  if(r&&r.ok)toast('동기화했어요');
+}
+function initSync(){
+  if(!window.FitSync)return;
+  FitSyncCtl=FitSync.createController({
+    storage:localStorage,
+    fetch:function(u,o){return fetch(u,o);},
+    getState:function(){return ST;},
+    isOnline:function(){return navigator.onLine!==false;},
+    onStatus:function(){paintSyncLine();}
+  });
+  FitSyncCtl.attachOnline(window);
+}
 
 /* ---------- 백업 ---------- */
 function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});}
@@ -789,7 +850,9 @@ function go(t){
 }
 function render(){if(TAB==='Run')renderRun();else if(TAB==='Prog')renderProg();else renderPlan();}
 
+initSync();
 applyWeek();
+if(FitSyncCtl)FitSyncCtl.retryIfPending();
 if(ST.run&&ST.run.stage==='run')wake(true);
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')
